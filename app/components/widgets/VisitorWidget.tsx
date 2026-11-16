@@ -1,18 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { motion, useDragControls } from "framer-motion"
+import { useVisitorCount } from "@/lib/useVisitorCount"
 
 export default function VisitorWidget() {
-  const [count, setCount] = useState<number | null>(null)
+  const count = useVisitorCount()
   const dragControls = useDragControls()
-
-  useEffect(() => {
-    fetch("/api/views")
-      .then((r) => r.json())
-      .then((d) => { if (d.count !== null) setCount(d.count) })
-      .catch(() => {})
-  }, [])
 
   return (
     <motion.div

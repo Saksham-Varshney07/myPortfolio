@@ -19,11 +19,13 @@ import {
   Monitor,
   Terminal,
   Lock,
+  Eye,
 } from "lucide-react"
 import { SiLeetcode, SiX } from "react-icons/si"
 import { siteConfig } from "@/config/siteConfig"
 import { experience, type ExperienceItem } from "@/config/experience"
 import { formatRevealingLabel, useRevealCountdown } from "@/lib/countdown"
+import { useVisitorCount } from "@/lib/useVisitorCount"
 import { projects } from "@/config/projects"
 import { skills } from "@/config/skills"
 import AnimatedRays from "@/components/ui/animated-rays"
@@ -122,6 +124,7 @@ interface PlainPortfolioProps {
 export default function PlainPortfolio({ onSwitchMode }: PlainPortfolioProps) {
   const [copiedEmail, setCopiedEmail] = useState(false)
   const [isLightMode, setIsLightMode] = useState(false)
+  const visits = useVisitorCount()
 
   const { personal, social, contact, resumeLink } = siteConfig
 
@@ -258,8 +261,27 @@ export default function PlainPortfolio({ onSwitchMode }: PlainPortfolioProps) {
             </a>
           </nav>
 
-          {/* Right: Theme Toggle */}
-          <div className="flex items-center gap-2">
+          {/* Right: Visitor Counter & Theme Toggle */}
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold select-none"
+              style={{
+                background: isLightMode ? "rgba(0,0,0,0.04)" : "rgba(255,255,255,0.06)",
+                border: isLightMode ? "1.5px solid #000000" : "1.5px solid rgba(255,255,255,0.4)",
+                color: "var(--text-primary)",
+              }}
+              title="Total Portfolio Visitors"
+            >
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+              </span>
+              <Eye size={12} strokeWidth={2.2} style={{ color: "var(--text-primary)" }} />
+              <span className="font-bold" style={{ color: "var(--text-primary)" }}>
+                {visits !== null ? visits.toLocaleString() : "..."}
+              </span>
+            </div>
+
             <button
               type="button"
               onClick={toggleTheme}

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Sun, Moon, FileText } from "lucide-react"
+import { Sun, Moon, FileText, Eye } from "lucide-react"
 import Hero from "./Hero"
 import Experience from "./sections/Experience"
 import Projects from "./sections/Projects"
@@ -9,6 +9,7 @@ import Projects from "./sections/Projects"
 import Contact from "./sections/Contact"
 import Resume from "./sections/Resume"
 import { siteConfig } from "@/config/siteConfig"
+import { useVisitorCount } from "@/lib/useVisitorCount"
 
 
 const NAV = [
@@ -27,6 +28,7 @@ export default function MobileLayout({
   const [time, setTime] = useState("")
   const [activeId, setActiveId] = useState("about")
   const [isLightMode, setIsLightMode] = useState(false)
+  const visits = useVisitorCount()
 
   const BORDER = isLightMode ? "1px solid rgba(0,0,0,0.1)" : "1px solid rgba(255,255,255,0.07)"
 
@@ -90,7 +92,27 @@ export default function MobileLayout({
         <span className="font-mono text-[11px] font-semibold uppercase tracking-widest" style={{ color: "var(--text-primary)" }}>
           {siteConfig.personal.initials}
         </span>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Visitor Counter on Mobile Header */}
+          <div
+            className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold cursor-default"
+            style={{
+              background: isLightMode ? "rgba(0,0,0,0.04)" : "rgba(255,255,255,0.06)",
+              border: isLightMode ? "1.5px solid #000000" : "1.5px solid rgba(255,255,255,0.4)",
+              color: "var(--text-primary)",
+            }}
+            title="Total Visitors"
+          >
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+            </span>
+            <Eye size={11} strokeWidth={2.2} style={{ color: "var(--text-primary)" }} />
+            <span className="font-bold" style={{ color: "var(--text-primary)" }}>
+              {visits !== null ? visits.toLocaleString() : "..."}
+            </span>
+          </div>
+
           {onSwitchMode && (
             <button
               onClick={() => onSwitchMode("plain")}
@@ -105,7 +127,7 @@ export default function MobileLayout({
           <button onClick={() => setIsLightMode(!isLightMode)} className="focus:outline-none flex items-center justify-center cursor-pointer" style={{ color: "var(--text-primary)" }}>
             {isLightMode ? <Moon size={14} /> : <Sun size={14} />}
           </button>
-          <span className="font-mono text-[11px]" style={{ color: "var(--text-muted)" }}>
+          <span className="font-mono text-[11px] font-bold" style={{ color: "var(--text-primary)" }}>
             {time}
           </span>
         </div>
