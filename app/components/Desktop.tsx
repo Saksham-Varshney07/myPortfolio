@@ -403,7 +403,7 @@ export default function Desktop() {
               <div
                 className="flex items-center justify-between px-3 py-2 select-none"
                 style={{
-                  background: "var(--titlebar-bg, #f3edf0)",
+                  background: "var(--titlebar-bg)",
                   borderBottom: "2px solid var(--widget-border, #000000)",
                 }}
               >

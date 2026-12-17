@@ -19,7 +19,7 @@ type ThemeState = {
   video?: string;
 }
 
-function applyThemeVars(vars: Record<string, string> | null, themeType?: string, hasVideo?: boolean) {
+function applyThemeVars(vars: Record<string, string> | null, themeType: string, hasVideo?: boolean) {
   const root = document.documentElement;
   root.removeAttribute('style');
 
@@ -29,8 +29,7 @@ function applyThemeVars(vars: Record<string, string> | null, themeType?: string,
     });
   }
 
-  const effectiveType = themeType || (vars && vars["--background"] === "#e8e3e7" ? "light" : "dark");
-  root.setAttribute('data-theme', effectiveType);
+  root.setAttribute('data-theme', themeType);
 
   if (hasVideo) {
     root.setAttribute('data-theme-video', 'true');
@@ -96,63 +95,6 @@ function generateRandomDarkTheme() {
     "--status-border-track": "rgba(255, 255, 255, 0.15)",
   };
 }
-
-const retroThemeVars: Record<string, string> = {
-  "--font-app": "'Minecraft', monospace, sans-serif",
-  "--background": "#e8e3e7",
-  "--foreground": "#000000",
-  "--text-primary": "#000000",
-  "--text-secondary": "rgba(0, 0, 0, 0.72)",
-  "--text-muted": "rgba(0, 0, 0, 0.52)",
-  "--text-faint": "rgba(0, 0, 0, 0.35)",
-  "--bg-base": "#e8e3e7",
-  "--bg-dot": "rgba(0, 0, 0, 0.08)",
-  "--titlebar-bg": "#f3edf0",
-  "--window-bg": "#ffffff",
-  "--terminal-bg": "#ffffff",
-  "--menubar-bg": "#f5edf2",
-  "--window-border-focused": "#000000",
-  "--window-border-unfocused": "rgba(0, 0, 0, 0.5)",
-  "--widget-bg": "#ffffff",
-  "--widget-border": "#000000",
-  "--drag-handle-bg": "#f5edf2",
-  "--item-separator": "rgba(0, 0, 0, 0.08)",
-  "--dock-bg": "#ffffff",
-  "--tooltip-bg": "#fefcd0",
-  "--accent": "#c381b5",
-  "--accent-subtle": "rgba(195, 129, 181, 0.2)",
-  "--heatmap-empty": "rgba(0, 0, 0, 0.07)",
-  "--separator": "rgba(0, 0, 0, 0.12)",
-  "--indicator-color": "#16a34a",
-  "--wallpaper-bg": "transparent",
-  "--wallpaper-opacity": "0",
-  "--window-radius": "0px",
-  "--window-shadow-focused": "4px 4px 0px #000000",
-  "--window-shadow-unfocused": "2px 2px 0px rgba(0, 0, 0, 0.4)",
-  "--window-border-style": "2px solid #000000",
-  "--widget-handle-radius": "0px",
-  "--widget-body-radius": "0px",
-  "--widget-border-style": "2px solid #000000",
-  "--widget-shadow": "3px 3px 0px #000000",
-  "--dock-radius": "0px",
-  "--dock-border-style": "2px solid #000000",
-  "--dock-shadow": "4px 4px 0px #000000",
-  "--dock-button-radius": "0px",
-  "--dock-button-border": "1px solid rgba(0, 0, 0, 0.2)",
-  "--btn-shadow": "2px 2px 0px #000000",
-  "--menubar-border-bottom": "2px solid #000000",
-  "--primary-bg": "#c381b5",
-  "--primary-text": "#fefcd0",
-  "--secondary-bg": "#fefcd0",
-  "--secondary-text": "#000000",
-  "--bg-card": "#ffffff",
-  "--text-card": "#000000",
-  "--border-card": "#000000",
-  "--shadow-card": "#000000",
-  "--card-border-svg": "var(--retroui-border-svg-light)",
-  "--status-border-color": "#000000",
-  "--status-border-track": "rgba(0, 0, 0, 0.12)",
-};
 
 const darkThemeVars: Record<string, string> = {
   "--font-app": "'Minecraft', monospace, sans-serif",
@@ -249,7 +191,7 @@ function triggerRippleWave(origin: { x: number; y: number }, color?: string) {
 }
 
 export default function ThemeWidget() {
-  const [history, setHistory] = useState<ThemeState[]>([{ type: "light", vars: retroThemeVars }]);
+  const [history, setHistory] = useState<ThemeState[]>([{ type: "light" }]);
   const dragControls = useDragControls();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [volume, setVolume] = useState(0.5);
@@ -309,7 +251,7 @@ export default function ThemeWidget() {
   };
 
   useEffect(() => {
-    applyThemeVars(retroThemeVars, "light", false);
+    applyThemeVars(null, "light", false);
     localStorage.removeItem(LS_KEY);
   }, []);
 
@@ -364,7 +306,7 @@ export default function ThemeWidget() {
 
     applyWithTransition(() => {
       setHistory(prev => [...prev, theme]);
-      if (theme.type === "light") applyThemeVars(theme.vars || retroThemeVars, "light", false);
+      if (theme.type === "light") applyThemeVars(null, "light", false);
       else if (theme.type === "dark") applyThemeVars(darkThemeVars, "dark", false);
       else if (theme.type === "custom") applyThemeVars(theme.vars || null, "custom", false);
       else applyThemeVars(darkThemeVars, "dark", false);
@@ -377,7 +319,7 @@ export default function ThemeWidget() {
         const newHistory = history.slice(0, -1);
         setHistory(newHistory);
         const prevTheme = newHistory[newHistory.length - 1];
-        if (prevTheme.type === "light") applyThemeVars(prevTheme.vars || retroThemeVars, "light", false);
+        if (prevTheme.type === "light") applyThemeVars(null, "light", false);
         else if (prevTheme.type === "dark") applyThemeVars(darkThemeVars, "dark", false);
         else if (prevTheme.type === "custom") applyThemeVars(prevTheme.vars || null, "custom", false);
         else if (prevTheme.type === "predefined") applyThemeVars(prevTheme.vars || null, "predefined", !!prevTheme.video);
@@ -500,7 +442,7 @@ export default function ThemeWidget() {
                   const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
                   const rippleColor = currentTheme.type === "dark" ? "rgba(255, 255, 255, 0.85)" : "rgba(40, 40, 40, 0.85)";
                   if (currentTheme.type === "dark") {
-                    setTheme({ type: "light", vars: retroThemeVars }, origin, rippleColor);
+                    setTheme({ type: "light" }, origin, rippleColor);
                   } else {
                     setTheme({ type: "dark", vars: darkThemeVars }, origin, rippleColor);
                   }
@@ -529,7 +471,7 @@ export default function ThemeWidget() {
                 onClick={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-                  setTheme({ type: "light", vars: retroThemeVars }, origin, "rgba(40, 40, 40, 0.85)");
+                  setTheme({ type: "light" }, origin, "rgba(40, 40, 40, 0.85)");
                 }}
                 disabled={currentTheme.type === "light"}
                 className="!m-0 w-full flex items-center justify-center gap-1.5 font-minecraft uppercase tracking-wider cursor-pointer whitespace-nowrap disabled:opacity-30 disabled:cursor-not-allowed"

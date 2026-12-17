@@ -40,7 +40,7 @@
   --font-app: 'Minecraft', monospace, sans-serif;
 
   /* RetroUI Canvas & Text - Default White Retro Theme */
-  --background: #e8e3e7;
+  --background: #e8e8e8;
   --foreground: #000000;
   --text-primary: #000000;
   --text-secondary: rgba(0, 0, 0, 0.72);
@@ -48,26 +48,26 @@
   --text-faint: rgba(0, 0, 0, 0.35);
 
   /* window / surface */
-  --bg-base: #e8e3e7;
+  --bg-base: #e8e8e8;
   --bg-dot: rgba(0, 0, 0, 0.08);
-  --titlebar-bg: #f3edf0;
+  --titlebar-bg: #f2f2f2;
   --window-bg: #ffffff;
   --terminal-bg: #ffffff;
-  --menubar-bg: #f5edf2;
+  --menubar-bg: #f2f2f2;
   --window-border-focused: #000000;
   --window-border-unfocused: rgba(0, 0, 0, 0.5);
 
   /* widgets + dock */
   --widget-bg: #ffffff;
   --widget-border: #000000;
-  --drag-handle-bg: #f5edf2;
+  --drag-handle-bg: #f2f2f2;
   --item-separator: rgba(0, 0, 0, 0.08);
   --dock-bg: #ffffff;
   --tooltip-bg: #fefcd0;
 
   /* accent */
-  --accent: #c381b5;
-  --accent-subtle: rgba(195, 129, 181, 0.2);
+  --accent: #5e5e5e;
+  --accent-subtle: rgba(0, 0, 0, 0.1);
 
   /* GitHub heatmap */
   --heatmap-empty: rgba(0, 0, 0, 0.07);
@@ -101,13 +101,14 @@
   --retroui-border-svg-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M3 1h1v1h-1zM4 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1z' fill='%23000000'/%3E%3C/svg%3E");
   --retroui-border-svg-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M3 1h1v1h-1zM4 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1z' fill='%23ffffff'/%3E%3C/svg%3E");
   --card-border-svg: var(--retroui-border-svg-light);
-  --primary-bg: #c381b5;
-  --primary-text: #fefcd0;
+  --primary-bg: #5e5e5e;
+  --primary-text: #ffffff;
   --secondary-bg: #fefcd0;
   --secondary-text: #000000;
   --bg-card: #ffffff;
   --text-card: #000000;
   --border-card: #000000;
+  --shadow-card: #000000;
   --status-border-color: #000000;
   --status-border-track: rgba(0, 0, 0, 0.12);
 }

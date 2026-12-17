@@ -151,7 +151,7 @@ export default function PlainPortfolio({ onSwitchMode }: PlainPortfolioProps) {
       root.setAttribute("data-theme", "light")
       root.classList.add("light")
       root.classList.remove("dark")
-      root.style.setProperty("--background", "#e8e3e7")
+      root.style.removeProperty("--background")
       root.style.setProperty("--foreground", "#1a162b")
       root.style.setProperty("--text-primary", "#1a162b")
       root.style.setProperty("--text-secondary", "#3d3652")
@@ -159,7 +159,7 @@ export default function PlainPortfolio({ onSwitchMode }: PlainPortfolioProps) {
       root.style.setProperty("--text-faint", "#a8a2b5")
       root.style.setProperty("--separator", "rgba(0, 0, 0, 0.12)")
       root.style.setProperty("--item-separator", "rgba(0, 0, 0, 0.07)")
-      root.style.setProperty("--dock-bg", "rgba(240, 237, 242, 0.85)")
+      root.style.setProperty("--dock-bg", "rgba(242, 242, 242, 0.85)")
       root.style.setProperty("--window-border-unfocused", "rgba(0, 0, 0, 0.15)")
       root.style.setProperty("--window-border-focused", "#1a162b")
     } else {
