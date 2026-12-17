@@ -3,22 +3,41 @@
 import { useEffect } from "react"
 import { ExternalLink, Github, Lock, ShieldAlert, X } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getExperienceLayoutId, type Experience } from "../sections/Experience"
+import { getExperienceLayoutId } from "../sections/Experience"
+import type { ExperienceItem } from "@/config/experience"
 import { formatRevealingLabel, useRevealCountdown } from "@/lib/countdown"
 
 interface ExperienceModalProps {
-  experience: Experience | null
+  experience: ExperienceItem | null
   isOpen: boolean
   onClose: () => void
 }
 
 const MODAL_SEGMENTS = 18
 
+function CloseExperienceButton({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClose}
+      aria-label="Close modal"
+      className="p-1.5 cursor-pointer flex-none"
+      style={{
+        color: "var(--text-secondary)",
+        border: "1px solid var(--separator)",
+        background: "var(--window-bg)",
+      }}
+    >
+      <X size={14} />
+    </button>
+  )
+}
+
 function RedactedModalContent({
   experience,
   onClose,
 }: {
-  experience: Experience
+  experience: ExperienceItem
   onClose: () => void
 }) {
   const redacted = experience.redacted!
@@ -81,23 +100,11 @@ function RedactedModalContent({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close modal"
-          className="p-1.5 transition-colors cursor-pointer flex-none"
-          style={{
-            color: "var(--text-secondary)",
-            border: "1px solid var(--separator)",
-            background: "var(--window-bg)",
-          }}
-        >
-          <X size={14} />
-        </button>
+        <CloseExperienceButton onClose={onClose} />
       </div>
 
       {/* Scrollable Body */}
-      <div className="px-6 py-5 overflow-y-auto mac-scrollbar space-y-5">
+      <div className="min-h-0 px-6 py-5 overflow-y-auto mac-scrollbar space-y-5">
         {/* Live Decryption Timer Box */}
         <div
           className="p-4 space-y-3"
@@ -124,7 +131,7 @@ function RedactedModalContent({
             {timerUnits.map((unit) => (
               <div
                 key={unit.label}
-                className="py-2.5 px-2 text-center"
+                className="py-2.5 px-1 text-center sm:px-2"
                 style={{
                   background: "var(--window-bg)",
                   border: "1px solid var(--widget-border)",
@@ -210,6 +217,95 @@ function RedactedModalContent({
   )
 }
 
+export function ExperienceDetails({ experience, onClose }: {
+  experience: ExperienceItem
+  onClose: () => void
+}) {
+  if (experience.redacted) return <RedactedModalContent experience={experience} onClose={onClose} />
+
+  return (
+    <>
+      {/* Header */}
+      <div className="px-6 pt-6 pb-5 flex flex-none items-start justify-between gap-4" style={{ borderBottom: "1px solid var(--separator)" }}>
+        <div className="min-w-0">
+          <h2 className="text-[18px] font-semibold mb-1" style={{ color: "var(--text-primary)" }}>
+            {experience.role}
+          </h2>
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em]" style={{ color: "var(--text-secondary)" }}>
+            {experience.company} · {experience.period}
+          </p>
+        </div>
+        <CloseExperienceButton onClose={onClose} />
+      </div>
+
+      {/* Scrollable Body */}
+      <div className="min-h-0 px-6 py-5 overflow-y-auto space-y-6">
+        {/* Tech */}
+        <div>
+          <p
+            className="font-mono text-[10px] uppercase tracking-[0.12em] mb-2"
+            style={{ color: "var(--text-muted)" }}
+          >
+            Stack
+          </p>
+          <p className="font-mono text-[12px]" style={{ color: "var(--text-secondary)" }}>
+            {experience.tech.join(" · ")}
+          </p>
+        </div>
+
+        {/* Achievements */}
+        <div>
+          <p
+            className="font-mono text-[10px] uppercase tracking-[0.12em] mb-3"
+            style={{ color: "var(--text-muted)" }}
+          >
+            Key work
+          </p>
+          <ul className="space-y-3">
+            {experience.achievements.map((a, i) => (
+              <li key={i} className="flex items-start gap-3">
+                <span
+                  className="font-mono text-[10px] flex-none pt-[3px]"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="text-[12px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                  {a}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Links */}
+        {experience.links && experience.links.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-2">
+            {experience.links.map((link, i) => (
+              <a
+                key={i}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] px-3 py-1.5 rounded transition-colors"
+                style={{
+                  color: "var(--text-secondary)",
+                  border: "1px solid var(--widget-border)",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-secondary)")}
+              >
+                {link.label}
+                {link.type === "github" ? <Github size={9} /> : <ExternalLink size={9} />}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
+
 export default function ExperienceModal({ experience, isOpen, onClose }: ExperienceModalProps) {
   // Prevent scrolling when modal is open
   useEffect(() => {
@@ -275,82 +371,7 @@ export default function ExperienceModal({ experience, isOpen, onClose }: Experie
                 <RedactedModalContent experience={experience} onClose={onClose} />
               </motion.div>
             ) : (
-              <>
-                {/* Header */}
-                <div className="px-6 pt-6 pb-5 flex-none" style={{ borderBottom: "1px solid var(--separator)" }}>
-                  <h2 className="text-[18px] font-semibold mb-1" style={{ color: "var(--text-primary)" }}>
-                    {experience.role}
-                  </h2>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.1em]" style={{ color: "var(--text-secondary)" }}>
-                    {experience.company} · {experience.period}
-                  </p>
-                </div>
-
-                {/* Scrollable Body */}
-                <div className="px-6 py-5 overflow-y-auto space-y-6">
-                  {/* Tech */}
-                  <div>
-                    <p
-                      className="font-mono text-[10px] uppercase tracking-[0.12em] mb-2"
-                      style={{ color: "var(--text-muted)" }}
-                    >
-                      Stack
-                    </p>
-                    <p className="font-mono text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                      {experience.tech.join(" · ")}
-                    </p>
-                  </div>
-
-                  {/* Achievements */}
-                  <div>
-                    <p
-                      className="font-mono text-[10px] uppercase tracking-[0.12em] mb-3"
-                      style={{ color: "var(--text-muted)" }}
-                    >
-                      Key work
-                    </p>
-                    <ul className="space-y-3">
-                      {experience.achievements.map((a, i) => (
-                        <li key={i} className="flex items-start gap-3">
-                          <span
-                            className="font-mono text-[10px] flex-none pt-[3px]"
-                            style={{ color: "var(--text-muted)" }}
-                          >
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <span className="text-[12px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                            {a}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Links */}
-                  {experience.links && experience.links.length > 0 && (
-                    <div className="flex flex-wrap gap-2 pt-2">
-                      {experience.links.map((link, i) => (
-                        <a
-                          key={i}
-                          href={link.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] px-3 py-1.5 rounded transition-colors"
-                          style={{
-                            color: "var(--text-secondary)",
-                            border: "1px solid var(--widget-border)",
-                          }}
-                          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
-                          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-secondary)")}
-                        >
-                          {link.label}
-                          {link.type === "github" ? <Github size={9} /> : <ExternalLink size={9} />}
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </>
+              <ExperienceDetails experience={experience} onClose={onClose} />
             )}
           </motion.div>
         </div>

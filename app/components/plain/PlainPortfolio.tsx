@@ -3,19 +3,20 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import Image from "next/image"
 import {
-  ArrowDownToLine, ArrowUp, ArrowUpRight, Check, Copy, Eye,
-  FileText, Folder, Github, Link2, Linkedin, Lock, Mail, Monitor, Moon, Sun,
+  ArrowUp, ArrowUpRight, Check, Copy, Eye,
+  Github, Linkedin, Lock, Mail, Monitor, Moon, Paperclip, Sun,
 } from "lucide-react"
 import { SiLeetcode, SiX } from "react-icons/si"
-import { education, experience, type RedactedOfferMeta } from "@/config/experience"
+import { education, experience, type ExperienceItem, type RedactedOfferMeta } from "@/config/experience"
 import { projects } from "@/config/projects"
 import { siteConfig } from "@/config/siteConfig"
 import { skills } from "@/config/skills"
 import { formatRevealingLabel, useRevealCountdown } from "@/lib/countdown"
 import { useVisitorCount } from "@/lib/useVisitorCount"
-import GitHubHeatmap from "../GitHubHeatmap"
+import { ExperienceDetails } from "../modals/ExperienceModal"
 import { books } from "../widgets/ReadingWidget"
 import PlainSearch from "./PlainSearch"
+import ThemeRise, { THEME_RISE_DURATION, type PlainTheme } from "./ThemeRise"
 import PlainViewEffects from "./PlainViewEffects"
 import styles from "./PlainPortfolio.module.css"
 
@@ -23,16 +24,9 @@ const { personal, social, contact, resumeLink } = siteConfig
 
 const profileRoles = ["AI Engineer", "AI Evaluator", "Full-Stack Engineer", "Computer Vision Engineer"]
 
-const sections = [
-  ["about", "About"],
-  ["experience", "Experience"],
-  ["projects", "Projects"],
-  ["skills", "Skills"],
-  ["github-activity", "GitHub Activity"],
-  ["education", "Education"],
-  ["reading-list", "Reading List"],
-  ["resume", "Resume"],
-  ["contact", "Contact"],
+const experienceGroups = [
+  { label: "Upcoming roles", items: experience.filter((item) => item.redacted) },
+  { label: "Past roles", items: experience.filter((item) => !item.redacted) },
 ]
 
 const profiles = [
@@ -54,20 +48,6 @@ function moveBannerRipple(event: PointerEvent<HTMLDivElement>) {
   banner.style.setProperty("--ripple-x", (event.clientX - bounds.left) + "px")
   banner.style.setProperty("--ripple-y", (event.clientY - bounds.top) + "px")
 }
-
-const searchGroups = [
-  { title: "Sections", icon: FileText, links: sections.map(([id, label]) => ({ label, href: "#" + id })) },
-  {
-    title: "Projects",
-    icon: Folder,
-    links: projects.personal.map((project) => ({
-      label: project.title,
-      href: "#" + projectAnchor(project.title),
-      detail: project.tech.join(" · "),
-    })),
-  },
-  { title: "Socials", icon: Link2, links: profiles.map(({ name, href }) => ({ label: name, href })) },
-]
 
 function Section({ id, title, action, children }: {
   id: string
@@ -97,11 +77,11 @@ function Tags({ items }: { items: string[] }) {
 function OfferStatus({ offer }: { offer: RedactedOfferMeta }) {
   const countdown = useRevealCountdown(offer.revealDate, offer.cycleStartDate)
   return (
-    <p className={styles.offerStatus}>
-      <Lock size={13} aria-hidden="true" />
-      <span>Company confidential</span>
-      {countdown && <span>· {formatRevealingLabel(countdown)}</span>}
-    </p>
+    <div className={styles.offerStatus}>
+      <span><Lock size={13} aria-hidden="true" /> {offer.id} · Classified</span>
+      <progress aria-label="Reveal progress" value={countdown?.progress ?? 0} max={1} />
+      <span>{formatRevealingLabel(countdown)}</span>
+    </div>
   )
 }
 
@@ -109,7 +89,10 @@ export default function PlainPortfolio({ onSwitchMode }: {
   onSwitchMode: (mode: "desktop" | "plain") => void
 }) {
   const [isDark, setIsDark] = useState(false)
+  const [risingTheme, setRisingTheme] = useState<PlainTheme | null>(null)
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle")
+  const [selectedExperience, setSelectedExperience] = useState<ExperienceItem | null>(null)
+  const experienceDialog = useRef<HTMLDialogElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
   const visits = useVisitorCount()
 
@@ -117,6 +100,36 @@ export default function PlainPortfolio({ onSwitchMode }: {
     const anchor = document.getElementById(window.location.hash.slice(1))
     anchor?.scrollIntoView({ behavior: "instant" })
   }, [])
+
+  useEffect(() => {
+    if (selectedExperience && !experienceDialog.current?.open) {
+      experienceDialog.current?.showModal()
+    }
+  }, [selectedExperience])
+
+  function closeExperience() {
+    experienceDialog.current?.close()
+  }
+
+  useEffect(() => {
+    if (!risingTheme) return
+
+    const switchTheme = window.setTimeout(() => setIsDark(risingTheme === "dark"), THEME_RISE_DURATION / 2)
+    const finish = window.setTimeout(() => setRisingTheme(null), THEME_RISE_DURATION)
+    return () => {
+      window.clearTimeout(switchTheme)
+      window.clearTimeout(finish)
+    }
+  }, [risingTheme])
+
+  function toggleTheme() {
+    if (risingTheme) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIsDark(!isDark)
+      return
+    }
+    setRisingTheme(isDark ? "light" : "dark")
+  }
 
   async function copyEmail() {
     try {
@@ -128,8 +141,26 @@ export default function PlainPortfolio({ onSwitchMode }: {
   }
 
   return (
-    <div ref={pageRef} className={styles.page} data-plain-theme={isDark ? "dark" : "light"}>
+    <div
+      ref={pageRef}
+      className={styles.page}
+      data-plain-theme={isDark ? "dark" : "light"}
+      data-theme-rising={risingTheme ?? undefined}
+    >
       <PlainViewEffects pageRef={pageRef} />
+      {risingTheme && <ThemeRise theme={risingTheme} />}
+      <dialog
+        ref={experienceDialog}
+        className={styles.experienceDialog}
+        aria-label={selectedExperience?.role}
+        data-lenis-prevent
+        onClose={() => setSelectedExperience(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeExperience()
+        }}
+      >
+        {selectedExperience && <ExperienceDetails experience={selectedExperience} onClose={closeExperience} />}
+      </dialog>
       <a className={styles.skipLink} href="#portfolio-content">Skip to content</a>
       <main id="portfolio-content" className={styles.content} tabIndex={-1}>
         <section id="about" className={styles.hero} aria-labelledby="plain-name">
@@ -161,13 +192,14 @@ export default function PlainPortfolio({ onSwitchMode }: {
             </div>
             <div className={styles.profileTools}>
               <div className={styles.controls}>
-                <PlainSearch groups={searchGroups} />
+                <PlainSearch />
                 <button
                   type="button"
                   className={styles.iconButton}
                   aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
                   title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-                  onClick={() => setIsDark(!isDark)}
+                  aria-disabled={risingTheme !== null}
+                  onClick={toggleTheme}
                 >
                   {isDark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
                 </button>
@@ -196,33 +228,69 @@ export default function PlainPortfolio({ onSwitchMode }: {
             </div>
             <ul className={styles.introLinks} aria-label="Contact, resume, and social links" data-lenis-prevent-horizontal>
               <li><a href={"mailto:" + contact.email} className={styles.primaryButton}><Mail size={15} aria-hidden="true" /> Send an email</a></li>
-              <li><a href="#resume" className={styles.button}><FileText size={15} aria-hidden="true" /> Resume</a></li>
               {profiles.map(({ name, href, icon: Icon }) => (
-                <li key={name}><a className={styles.button} href={href}><Icon size={14} aria-hidden="true" /> {name}</a></li>
+                <li key={name}>
+                  <a className={styles.button} href={href} target="_blank" rel="noreferrer">
+                    <Icon size={14} aria-hidden="true" /> {name}
+                  </a>
+                </li>
               ))}
+              <li>
+                <a
+                  href={resumeLink}
+                  className={styles.button + " " + styles.resumeLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Resume (PDF, opens in a new tab)"
+                >
+                  <span className={styles.resumeLinkIcon}><Paperclip size={15} aria-hidden="true" /></span>
+                  Resume
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </li>
             </ul>
           </div>
         </section>
 
         <Section id="experience" title="Experience">
-          <ul className={styles.rows}>
-            {experience.map((item) => (
-              <li key={item.redacted?.id ?? item.company} className={styles.experienceRow}>
-                <p className={styles.date}>{item.period}</p>
-                <div>
-                  <h3>{item.role}</h3>
-                  {item.redacted ? <OfferStatus offer={item.redacted} /> : <p className={styles.company}>{item.company}</p>}
-                  <p className={styles.summary}>{item.description}</p>
-                  <Tags items={item.tech} />
-                  {item.links?.map((link) => (
-                    <a key={link.url} className={styles.experienceLink} href={link.url}>
-                      {link.label} <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
+          <div className={styles.experienceGroups}>
+            {experienceGroups.filter(({ items }) => items.length > 0).map(({ label, items }) => (
+              <div key={label}>
+                <h3 className={styles.experienceGroupTitle}>{label}</h3>
+                <ul className={styles.experienceList}>
+                  {items.map((item) => (
+                    <li
+                      key={item.redacted?.id ?? item.company}
+                      className={styles.experienceRow}
+                      data-classified={item.redacted ? "" : undefined}
+                    >
+                      <p className={styles.date}>{item.period}</p>
+                      <div>
+                        <h4>{item.role}</h4>
+                        {!item.redacted && <p className={styles.company}>{item.company}</p>}
+                        <p className={styles.summary}>{item.description}</p>
+                        {item.redacted ? <OfferStatus offer={item.redacted} /> : <Tags items={item.tech} />}
+                      </div>
+                      <button
+                        type="button"
+                        className={styles.experienceTrigger}
+                        aria-haspopup="dialog"
+                        aria-label={item.redacted
+                          ? "Inspect classified offer for " + item.role
+                          : "Read more about " + item.role + " at " + item.company}
+                        onClick={() => setSelectedExperience(item)}
+                      >
+                        <ArrowUpRight className={styles.experienceArrow} size={15} aria-hidden="true" />
+                        <span className={styles.experienceHint} aria-hidden="true">
+                          {item.redacted ? "Inspect offer" : "Click to read more"}
+                        </span>
+                      </button>
+                    </li>
                   ))}
-                </div>
-              </li>
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </Section>
 
         <Section
@@ -257,14 +325,6 @@ export default function PlainPortfolio({ onSwitchMode }: {
           </dl>
         </Section>
 
-        <Section
-          id="github-activity"
-          title="GitHub Activity"
-          action={<a className={styles.textLink} href={social.github}>View profile <ArrowUpRight size={15} aria-hidden="true" /></a>}
-        >
-          <GitHubHeatmap inline />
-        </Section>
-
         <Section id="education" title="Education">
           <div className={styles.educationRow}>
             <div>
@@ -287,16 +347,6 @@ export default function PlainPortfolio({ onSwitchMode }: {
               </li>
             ))}
           </ul>
-        </Section>
-
-        <Section id="resume" title="Resume">
-          <div className={styles.resume}>
-            <span><FileText size={21} aria-hidden="true" /> {personal.fullName} <span className={styles.fileType}>PDF</span></span>
-            <div className={styles.heroActions}>
-              <a href={resumeLink} className={styles.button} target="_blank" rel="noreferrer">View PDF <ArrowUpRight size={15} aria-hidden="true" /></a>
-              <a href={resumeLink} className={styles.primaryButton} download><ArrowDownToLine size={15} aria-hidden="true" /> Download</a>
-            </div>
-          </div>
         </Section>
 
         <Section id="contact" title="Contact">

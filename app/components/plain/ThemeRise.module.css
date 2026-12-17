@@ -1,0 +1,126 @@
+.scene {
+  --halo: #a8bfff;
+  --veil: #11192b;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.scene[data-celestial="sun"] {
+  --halo: #ffc269;
+  --veil: #341c0d;
+}
+
+.scene::before {
+  position: absolute;
+  inset: 0;
+  background: var(--veil);
+  content: "";
+  animation: veil var(--rise-duration) ease-in-out both;
+}
+
+.sky {
+  position: absolute;
+  left: 50%;
+  bottom: 43%;
+  width: min(86vw, 440px);
+  height: min(42vh, 260px);
+  overflow: hidden;
+  perspective: 500px;
+  transform: translateX(-50%);
+}
+
+.orb {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: clamp(80px, 18vw, 136px);
+  aspect-ratio: 1;
+  animation: rise var(--rise-duration) cubic-bezier(0.22, 0.68, 0.29, 1) both;
+}
+
+.sphere {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 31% 43%, #607295 0%, #8497bb 7%, transparent 10%),
+    radial-gradient(ellipse at 56% 25%, #8e9fc2 0%, #bac9e7 5%, transparent 8%),
+    radial-gradient(ellipse at 43% 66%, #778cac 0%, #9baccc 8%, transparent 12%),
+    radial-gradient(ellipse at 63% 55%, #7283a7 0%, #95a5cb 6%, transparent 10%),
+    radial-gradient(circle at 32% 29%, #f3f7ff, #c0ceeb 32%, #7789b1 52%, #334364 71%, #121b30 87%);
+  box-shadow:
+    inset -6px -9px 15px #09132980,
+    inset 1px 1px 4px #ffffff99,
+    0 0 30px #a3baff5e;
+}
+
+.scene[data-celestial="sun"] .sphere {
+  background:
+    radial-gradient(ellipse at 39% 31%, #fff3bd 2%, transparent 56%),
+    radial-gradient(circle at 36% 34%, #ffe588, #ffb43d 48%, #eb6d18 69%, #a63813 91%);
+  box-shadow:
+    inset -8px -11px 15px #a5321e8c,
+    inset 2px 2px 5px #fff6be,
+    0 0 38px #ffc15aae;
+}
+
+.scene[data-celestial="sun"] .sphere::before {
+  position: absolute;
+  inset: -31%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 7deg, #ffc66e6b 0deg, #ffc66e26 3deg, transparent 7deg 21deg);
+  mask-image: radial-gradient(circle, transparent 37%, #000 49%, transparent 67%);
+  content: "";
+}
+
+.horizon {
+  position: absolute;
+  left: 50%;
+  bottom: 43%;
+  width: min(85vw, 360px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--halo), transparent);
+  box-shadow: 0 -2px 16px var(--halo);
+  transform: translateX(-50%);
+  animation: horizon var(--rise-duration) ease-in-out both;
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 83%, -105px) rotate(-21deg) scale(0.76);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate3d(-50%, -17%, 0) rotate(-4deg) scale(1);
+  }
+
+  71% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -76%, 36px) rotate(9deg) scale(1.06);
+  }
+}
+
+@keyframes horizon {
+  0%, 100% { opacity: 0; }
+  38%, 62% { opacity: 0.7; }
+}
+
+@keyframes veil {
+  0%, 100% { opacity: 0; }
+  42% { opacity: 0.28; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene { display: none; }
+}

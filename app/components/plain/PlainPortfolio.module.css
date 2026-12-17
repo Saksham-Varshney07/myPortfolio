@@ -30,6 +30,10 @@
   :global(html):has(.page) {
     scroll-behavior: smooth;
   }
+
+  .page[data-theme-rising] {
+    transition: background-color 160ms ease-out, color 160ms ease-out;
+  }
 }
 
 .page[data-custom-cursor] {
@@ -47,6 +51,7 @@
   z-index: 100000;
   width: 23px;
   height: 27px;
+  overflow: visible;
   visibility: hidden;
   pointer-events: none;
   fill: var(--ink);
@@ -80,13 +85,13 @@
   transform: translateY(0);
 }
 
-.controls, .heroActions, .contactActions {
+.controls, .contactActions {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.textLink:hover, .demoLink:hover, .experienceLink:hover {
+.textLink:hover, .demoLink:hover {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -111,7 +116,9 @@
 }
 
 .button:hover, .iconButton:hover {
-  background: var(--hover);
+  background: color-mix(in srgb, var(--ink) 12%, var(--paper));
+  border-color: color-mix(in srgb, var(--ink) 36%, var(--line));
+  box-shadow: 0 0 9px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .iconButton {
@@ -133,11 +140,11 @@
   gap: 8px;
 }
 
-:global(html):has(.searchDialog[open]) {
+:global(html):has(.searchDialog[open], .experienceDialog[open]) {
   overflow: hidden;
 }
 
-.searchDialog {
+.searchDialog, .experienceDialog {
   width: min(560px, calc(100% - 28px));
   max-height: min(560px, 78dvh);
   margin: min(10dvh, 84px) auto auto;
@@ -151,14 +158,31 @@
   cursor: auto;
 }
 
-.searchDialog[open] {
+.searchDialog[open], .experienceDialog[open] {
   display: flex;
   flex-direction: column;
 }
 
-.searchDialog::backdrop {
+.searchDialog::backdrop, .experienceDialog::backdrop {
   background: rgb(0 0 0 / 32%);
   backdrop-filter: blur(2px);
+}
+
+.experienceDialog {
+  --text-primary: var(--ink);
+  --text-secondary: var(--secondary);
+  --text-muted: var(--secondary);
+  --window-bg: var(--paper);
+  --terminal-bg: var(--soft);
+  --drag-handle-bg: var(--soft);
+  --widget-border: var(--line);
+  --item-separator: var(--soft);
+  --separator: var(--line);
+  --accent: var(--secondary);
+  --accent-subtle: var(--hover);
+  --btn-shadow: none;
+  margin: auto;
+  max-height: 85dvh;
 }
 
 .searchField {
@@ -187,6 +211,14 @@
   color: var(--secondary);
 }
 
+.searchField:has(input:focus-visible) {
+  border-bottom-color: var(--secondary);
+}
+
+.searchField input:focus-visible {
+  outline: none;
+}
+
 .searchResults {
   min-height: 0;
   padding: 10px;
@@ -200,11 +232,7 @@
   color: var(--secondary);
 }
 
-.searchGroup + .searchGroup {
-  margin-top: 10px;
-}
-
-.searchGroup h2 {
+.searchResults h2 {
   padding: 6px 9px;
   color: var(--secondary);
   font-size: 12px;
@@ -228,17 +256,6 @@
   color: var(--secondary);
 }
 
-.searchDetail, .resultArrow {
-  margin-left: auto;
-}
-
-.searchDetail {
-  max-width: 55%;
-  color: var(--secondary);
-  text-align: right;
-  font-size: 11px;
-}
-
 .primaryButton {
   background: var(--ink);
   color: var(--paper);
@@ -248,6 +265,7 @@
 .primaryButton:hover {
   background: var(--secondary);
   border-color: var(--secondary);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ink) 27%, transparent);
 }
 
 .content {
@@ -350,13 +368,13 @@
   letter-spacing: -0.045em;
 }
 
-.visits, .date, .fileType {
+.visits, .date {
   color: var(--secondary);
   font-family: var(--font-geist-mono), monospace;
   font-size: 12px;
 }
 
-.visits, .offerStatus, .textLink, .demoLink, .experienceLink, .resume > span {
+.visits, .textLink, .demoLink {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -423,7 +441,7 @@
   line-height: 1.65;
 }
 
-.heroActions, .contactActions {
+.contactActions {
   flex-wrap: wrap;
 }
 
@@ -439,6 +457,21 @@
 
 .introLinks li {
   flex: none;
+}
+
+.resumeLink {
+  padding: 5px 9px 5px 5px;
+  border-color: color-mix(in srgb, var(--ink) 23%, var(--line));
+}
+
+.resumeLinkIcon {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
 }
 
 .section {
@@ -462,7 +495,7 @@
   line-height: 1.2;
 }
 
-.textLink, .demoLink, .experienceLink {
+.textLink, .demoLink {
   color: var(--secondary);
   font-size: 13px;
   font-weight: 550;
@@ -526,7 +559,7 @@
   font-size: 11px;
 }
 
-.tags li, .fileType {
+.tags li {
   padding: 3px 6px;
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -544,6 +577,77 @@
   padding-block: 18px;
 }
 
+.experienceGroups {
+  display: grid;
+  gap: 22px;
+}
+
+.experienceGroups h3.experienceGroupTitle {
+  margin-bottom: 8px;
+  color: var(--secondary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.experienceRow {
+  position: relative;
+  padding-inline: 12px 36px;
+  border-top: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.experienceRow[data-classified] {
+  margin-bottom: 8px;
+  border: 1px dashed var(--line);
+  background: var(--soft);
+}
+
+.experienceRow:hover, .experienceRow:focus-within {
+  background: var(--hover);
+}
+
+.experienceRow h4 {
+  font-size: 16px;
+  font-weight: 630;
+  letter-spacing: -0.025em;
+}
+
+.experienceTrigger {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.experienceArrow {
+  position: absolute;
+  top: 16px;
+  right: 12px;
+  color: var(--secondary);
+}
+
+.experienceHint {
+  position: absolute;
+  z-index: 1;
+  right: 7px;
+  bottom: calc(100% - 7px);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.experienceTrigger:hover .experienceHint, .experienceTrigger:focus-visible .experienceHint {
+  opacity: 1;
+}
+
 .rows > li:first-child, .skillRows > div:first-child {
   padding-top: 0;
 }
@@ -556,23 +660,36 @@
   padding-top: 4px;
 }
 
-.company, .offerStatus {
+.company {
   margin-top: 2px;
   font-size: 13px;
   font-weight: 560;
 }
 
 .offerStatus {
+  display: flex;
+  align-items: center;
   flex-wrap: wrap;
+  gap: 6px 10px;
   color: var(--secondary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+}
+
+.offerStatus > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.offerStatus progress {
+  width: 52px;
+  height: 6px;
+  accent-color: var(--secondary);
 }
 
 .summary {
   margin-block: 7px 10px;
-}
-
-.experienceLink {
-  margin-top: 12px;
 }
 
 .skillRows dt {
@@ -585,7 +702,7 @@
   padding-block: 12px;
 }
 
-.educationRow, .resume, .book, .footer {
+.educationRow, .book, .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -608,18 +725,6 @@
 .readingStatus {
   color: var(--secondary);
   font-size: 12px;
-}
-
-.resume {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--soft);
-}
-
-.resume > span {
-  flex-wrap: wrap;
-  font-weight: 600;
 }
 
 .contactActions {
@@ -652,6 +757,10 @@
 }
 
 @media (max-width: 540px) {
+  .experienceDialog > div {
+    padding-inline: 14px;
+  }
+
   .identity {
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: 11px;

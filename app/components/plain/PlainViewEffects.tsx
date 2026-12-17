@@ -24,36 +24,16 @@ export default function PlainViewEffects({ pageRef }: { pageRef: RefObject<HTMLD
     const supportsCursor = window.matchMedia(
       "(any-pointer: fine) and (any-hover: hover) and (prefers-reduced-motion: no-preference)"
     )
-    let frame: number | null = null
-    let previousTime = 0
-    let position = { x: 0, y: 0 }
-    let target = position
+    const measureZoom = () => cursor.getBoundingClientRect().width / parseFloat(getComputedStyle(cursor).width) || 1
+    let zoom = measureZoom()
 
     function hide() {
       page?.removeAttribute("data-custom-cursor")
-      if (frame !== null) cancelAnimationFrame(frame)
-      frame = null
     }
 
-    function paint() {
-      cursor?.style.setProperty("transform", "translate3d(" + (position.x - 2) + "px, " + (position.y - 2) + "px, 0)")
-    }
-
-    function animate(time: number) {
-      const weight = 1 - Math.exp(-Math.min(time - previousTime, 32) / 23)
-      previousTime = time
-      position = {
-        x: position.x + (target.x - position.x) * weight,
-        y: position.y + (target.y - position.y) * weight,
-      }
-      if (Math.hypot(target.x - position.x, target.y - position.y) < 0.4) {
-        position = target
-        paint()
-        frame = null
-        return
-      }
-      paint()
-      frame = requestAnimationFrame(animate)
+    function updateZoom() {
+      zoom = measureZoom()
+      hide()
     }
 
     function move(event: PointerEvent) {
@@ -63,33 +43,31 @@ export default function PlainViewEffects({ pageRef }: { pageRef: RefObject<HTMLD
         return
       }
 
-      target = { x: event.clientX, y: event.clientY }
+      // Pointer events report viewport pixels, while the cursor inherits the body's CSS zoom.
+      cursor?.style.setProperty("transform", `translate3d(${event.clientX / zoom}px, ${event.clientY / zoom}px, 0)`)
       if (!page?.hasAttribute("data-custom-cursor")) {
-        position = target
-        paint()
         page?.setAttribute("data-custom-cursor", "")
-      } else if (frame === null) {
-        previousTime = performance.now()
-        frame = requestAnimationFrame(animate)
       }
     }
 
     page.addEventListener("pointermove", move)
     page.addEventListener("pointerleave", hide)
     window.addEventListener("blur", hide)
+    window.addEventListener("resize", updateZoom)
     supportsCursor.addEventListener("change", hide)
     return () => {
       hide()
       page.removeEventListener("pointermove", move)
       page.removeEventListener("pointerleave", hide)
       window.removeEventListener("blur", hide)
+      window.removeEventListener("resize", updateZoom)
       supportsCursor.removeEventListener("change", hide)
     }
   }, [pageRef])
 
   return (
     <svg ref={cursorRef} aria-hidden="true" focusable="false" className={styles.cursor} viewBox="0 0 23 27">
-      <path d="M2 2 21 16l-9 1.2L7.5 25Z" />
+      <path d="M0 0 19 14l-9 1.2L5.5 23Z" />
     </svg>
   )
 }
