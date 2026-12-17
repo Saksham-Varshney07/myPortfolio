@@ -11,7 +11,7 @@ interface Book {
   status?: "reading" | "completed"
 }
 
-const books: Book[] = [
+export const books: Book[] = [
   {
     title: "Dark Matter",
     author: "Blake Crouch",

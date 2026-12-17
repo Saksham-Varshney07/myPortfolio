@@ -33,7 +33,7 @@ export const HEATMAP_CONFIG = {
 
 const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-export default function GitHubHeatmap() {
+export default function GitHubHeatmap({ inline = false }: { inline?: boolean }) {
   const [contributions, setContributions] = useState<Contribution[]>([])
   const [total, setTotal] = useState<number>(0)
   const [loaded, setLoaded] = useState(false)
@@ -110,7 +110,7 @@ export default function GitHubHeatmap() {
     }
   }
 
-  const displayWeeks = weeks.slice(-HEATMAP_CONFIG.weeksCount)
+  const displayWeeks = weeks.slice(-(inline ? 53 : HEATMAP_CONFIG.weeksCount))
 
   let monthPositions: { label: string; col: number }[] = []
   if (displayWeeks.length > 0) {
@@ -142,6 +142,59 @@ export default function GitHubHeatmap() {
   const colWidth = CELL + GAP
 
 
+
+  const chart = (
+    <div className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden mac-scrollbar pb-1" tabIndex={inline ? 0 : undefined} role={inline ? "region" : undefined} aria-label={inline ? "Contribution calendar" : undefined}>
+      <div style={{ width: displayWeeks.length * colWidth }}>
+        <div style={{ position: "relative", height: 14, marginBottom: 2, width: displayWeeks.length * colWidth }}>
+          {monthPositions.map(({ label, col }) => (
+            <span
+              key={`${label}-${col}`}
+              style={{
+                position: "absolute",
+                left: col * colWidth,
+                fontSize: inline ? 11 : 9,
+                color: "var(--text-muted)",
+                lineHeight: "14px",
+              }}
+            >
+              {label}
+            </span>
+          ))}
+        </div>
+
+        <div style={{ display: "flex", gap: GAP }}>
+          {displayWeeks.map((week, wi) => (
+            <div key={wi} style={{ display: "flex", flexDirection: "column", gap: GAP }}>
+              {week.map((day, di) => (
+                <div
+                  key={di}
+                  title={day ? `${day.date}: ${day.count} contributions` : ""}
+                  style={{
+                    width: CELL,
+                    height: CELL,
+                    borderRadius: 2,
+                    background: day ? LEVEL_COLORS[day.level] : "transparent",
+                  }}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+
+  if (inline) {
+    return (
+      <div className="min-w-0 space-y-3">
+        <p className="text-sm" role="status">
+          {!loaded ? "Loading contributions…" : displayWeeks.length ? `${total.toLocaleString()} contributions in the past year` : "Contribution data is currently unavailable."}
+        </p>
+        {displayWeeks.length > 0 && chart}
+      </div>
+    )
+  }
 
   if (!loaded) return null
 
@@ -215,45 +268,7 @@ export default function GitHubHeatmap() {
               <span>Loading contributions...</span>
             </div>
           ) : (
-            <div className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden mac-scrollbar pb-1">
-              <div style={{ width: displayWeeks.length * colWidth }}>
-                <div style={{ position: "relative", height: 14, marginBottom: 2, width: displayWeeks.length * colWidth }}>
-                  {monthPositions.map(({ label, col }) => (
-                    <span
-                      key={`${label}-${col}`}
-                      style={{
-                        position: "absolute",
-                        left: col * colWidth,
-                        fontSize: 9,
-                        color: "var(--text-muted)",
-                        lineHeight: "14px",
-                      }}
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
-
-                <div style={{ display: "flex", gap: GAP }}>
-                  {displayWeeks.map((week, wi) => (
-                    <div key={wi} style={{ display: "flex", flexDirection: "column", gap: GAP }}>
-                      {week.map((day, di) => (
-                        <div
-                          key={di}
-                          title={day ? `${day.date}: ${day.count} contributions` : ""}
-                          style={{
-                            width: CELL,
-                            height: CELL,
-                            borderRadius: 2,
-                            background: day ? LEVEL_COLORS[day.level] : "transparent",
-                          }}
-                        />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            chart
           )}
         </div>
       </div>
