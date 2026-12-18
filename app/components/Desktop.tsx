@@ -188,8 +188,6 @@ export default function Desktop() {
     }
   }, [isMobile, modeWipe, switchMode, viewMode])
 
-  if (isMobile === null) return null
-
   const focusedTitle = focusedWindow ? windows.find((w) => w.id === focusedWindow)?.title ?? null : null
 
   const showBlueprint = startup === "blueprint" && viewMode === "desktop" && !isMobile
@@ -201,6 +199,7 @@ export default function Desktop() {
 
       {viewMode === "plain" ? (
         <PlainPortfolio
+          key={plainEntry}
           onSwitchMode={handleSwitchMode}
           entry={plainEntry}
           switchingMode={!!modeWipe}
@@ -390,6 +389,7 @@ export default function Desktop() {
         </div>
       )}
 
+      {isMobile === null && <div className={styles.initialCanvas} aria-hidden="true" />}
       {showBlueprint && <DesktopBlueprint desktopRef={desktopRef} onComplete={finishBlueprint} />}
       {modeWipe && (
         <div

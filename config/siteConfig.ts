@@ -48,6 +48,7 @@ export interface Features {
 }
 
 export interface SiteConfig {
+  siteUrl: string
   personal: Personal
   social: Social
   contact: Contact
@@ -58,6 +59,7 @@ export interface SiteConfig {
 
 
 export const siteConfig: SiteConfig = {
+  siteUrl: "https://saksham-varshney.vercel.app",
   personal: {
     firstName: "Saksham",
     lastName: "Varshney",
@@ -97,8 +99,9 @@ export const siteConfig: SiteConfig = {
   },
 
   seo: {
-    title: "Saksham Varshney",
-    description: "Personal portfolio of Saksham Varshney",
+    title: "Saksham Varshney | KJSCE, AI/ML & Software Engineering",
+    description:
+      "Saksham Varshney is an Information Technology student at K. J. Somaiya (KJSCE), Mumbai. Explore his work in machine learning, computer vision, and full-stack development.",
   },
 
   resumeLink: "/SakshamVarshney.pdf",

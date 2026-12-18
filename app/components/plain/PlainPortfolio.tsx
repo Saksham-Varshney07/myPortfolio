@@ -271,7 +271,7 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
           </div>
           <div className={styles.intro} data-tour-box>
             <div className={styles.bio}>
-              <p>I build full-stack web apps and work on applied machine learning. My projects include real-time computer vision, and I’ve worked on evaluating and aligning language models with human feedback (RLHF).</p>
+              <p>I study Information Technology at K. J. Somaiya (KJSCE) in Mumbai. I build full-stack web apps and work on applied AI and machine learning, including real-time computer vision and evaluating language models with human feedback (RLHF).</p>
               <p>Outside of tech, I play football, read, solve puzzles, and explore visual effects.</p>
             </div>
             <ul className={styles.introLinks} aria-label="Contact, resume, and social links" data-lenis-prevent-horizontal>
