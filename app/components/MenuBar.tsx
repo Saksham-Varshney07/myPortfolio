@@ -30,6 +30,7 @@ export default function MenuBar({
 
   return (
     <div
+      data-blueprint="menu"
       className="fixed top-0 left-0 right-0 h-7 z-[100] flex items-center justify-between px-3 sm:px-4 select-none"
       style={{
         background: "var(--menubar-bg)",

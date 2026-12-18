@@ -162,6 +162,7 @@ export default function Dock({
       style={{ transform: "translateX(-50%)" }}
     >
       <motion.div
+        data-blueprint="dock"
         className="retroui-card flex items-end gap-2 px-3 pb-2 pt-2.5"
         style={{
           background: "var(--dock-bg)",

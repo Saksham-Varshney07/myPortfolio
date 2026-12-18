@@ -196,8 +196,6 @@ export default function GitHubHeatmap({ inline = false }: { inline?: boolean }) 
     )
   }
 
-  if (!loaded) return null
-
   return (
     <motion.div
       drag
@@ -205,9 +203,6 @@ export default function GitHubHeatmap({ inline = false }: { inline?: boolean }) 
       dragListener={false}
       dragMomentum={false}
       dragElastic={0}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
       className="relative select-none"
       style={{
         width,

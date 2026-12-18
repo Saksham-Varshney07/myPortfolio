@@ -1,0 +1,154 @@
+.overlay {
+  --canvas: #fafbfc;
+  --stroke: #5a84ad;
+  --guide: #7e97b1;
+  --measure: #3e6486;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+}
+
+:global([data-theme="dark"]) .overlay {
+  --canvas: #15191e;
+  --stroke: #8aafda;
+  --guide: #6988a7;
+  --measure: #a7c7e8;
+}
+
+.blank {
+  position: absolute;
+  inset: 0;
+  background: var(--canvas);
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.canvas {
+  fill: var(--canvas);
+  animation: fade 550ms ease-in-out 2110ms both;
+}
+
+.guides {
+  stroke: var(--guide);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  opacity: .4;
+  animation: fade 430ms ease-out 1690ms forwards;
+}
+
+.verticalGuide {
+  animation: guide-down 490ms var(--ease) 100ms both;
+}
+
+.horizontalGuide {
+  animation: guide-across 530ms var(--ease) 65ms both;
+}
+
+.verticalGuide,
+.horizontalGuide,
+.anchors rect {
+  vector-effect: non-scaling-stroke;
+}
+
+.selection {
+  animation: fade 330ms ease-out var(--reveal) forwards;
+}
+
+.grow {
+  animation: expand 470ms var(--ease) var(--draw) both;
+}
+
+.outline {
+  fill: none;
+  stroke: var(--stroke);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  animation: trace 550ms var(--ease) var(--draw) both;
+}
+
+.anchors {
+  fill: var(--canvas);
+  stroke: var(--stroke);
+  stroke-width: 1;
+  animation: appear 200ms ease-out calc(var(--draw) + 290ms) both;
+}
+
+.measurement {
+  font: 500 10px var(--font-geist-mono), monospace;
+  fill: var(--measure);
+  animation: appear 180ms ease-out calc(var(--draw) + 410ms) both;
+}
+
+.measurement rect {
+  fill: var(--canvas);
+  stroke: var(--stroke);
+  stroke-opacity: .32;
+}
+
+.sweep {
+  transform-box: fill-box;
+  animation: reveal 650ms cubic-bezier(.38, .03, .26, 1) both;
+}
+
+.glint {
+  animation: shimmer 630ms cubic-bezier(.38, .03, .26, 1) var(--reveal) both;
+}
+
+.skip {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 6px 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 4px;
+  background: var(--canvas);
+  color: var(--measure);
+  font: 500 12px var(--font-geist-mono), monospace;
+}
+
+.skip:not(:focus-visible) {
+  clip-path: inset(50%);
+}
+
+@keyframes trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes expand {
+  from { transform: scale(.10, .06); }
+  to { transform: scale(1); }
+}
+
+@keyframes guide-down {
+  from { transform: scaleY(0); }
+}
+
+@keyframes guide-across {
+  from { transform: scaleX(0); }
+}
+
+@keyframes reveal {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes shimmer {
+  from { opacity: 0; transform: translateX(0); }
+  31% { opacity: .66; }
+  to { opacity: 0; transform: translateX(var(--travel)); }
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade {
+  to { opacity: 0; }
+}

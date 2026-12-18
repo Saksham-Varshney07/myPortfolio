@@ -10,6 +10,7 @@ interface WindowProps {
   title: string
   isOpen: boolean
   isFocused: boolean
+  deferEntrance?: boolean
   isMinimized?: boolean
   onClose: () => void
   onMinimize?: () => void
@@ -32,6 +33,7 @@ export default function Window({
   title,
   isOpen,
   isFocused,
+  deferEntrance = false,
   isMinimized = false,
   onClose,
   onMinimize,
@@ -78,8 +80,8 @@ export default function Window({
 
   // Focus trap prevention
   useEffect(() => {
-    if (isOpen && isFocused) dialogRef.current?.focus({ preventScroll: true })
-  }, [isOpen, isFocused])
+    if (isOpen && isFocused && !deferEntrance) dialogRef.current?.focus({ preventScroll: true })
+  }, [isOpen, isFocused, deferEntrance])
 
   // Toggle Maximize
   const toggleMaximize = useCallback(() => {
@@ -222,10 +224,11 @@ export default function Window({
   }
 
   return (
-    <AnimatePresence>
+    <AnimatePresence initial={!deferEntrance}>
       {isOpen && (
         <motion.div
           ref={dialogRef}
+          data-blueprint={windowId === "about" ? "about" : undefined}
           role="dialog"
           aria-modal="false"
           aria-labelledby={titleId}

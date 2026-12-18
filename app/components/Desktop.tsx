@@ -15,6 +15,7 @@ import CalendarWidget from "./widgets/CalendarWidget"
 import ThemeWidget from "./widgets/ThemeWidget"
 import { ContextMenu, MenuItem } from "./ContextMenu"
 import BootLoadingScreen from "./BootLoadingScreen"
+import DesktopBlueprint from "./DesktopBlueprint"
 import { SolaceFieldShader } from "./solace-field-shader"
 import { siteConfig } from "@/config/siteConfig"
 import { windows, type WindowId } from "@/config/windows"
@@ -24,7 +25,7 @@ const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "Ar
 
 export default function Desktop() {
   const [viewMode, setViewMode] = useState<"desktop" | "plain">("desktop")
-  const [isBootLoading, setIsBootLoading] = useState(true)
+  const [startup, setStartup] = useState<"pending" | "blueprint" | "legacy" | "complete">("pending")
   const [isMobile, setIsMobile] = useState<boolean | null>(null)
   const [openWindows, setOpenWindows] = useState<WindowId[]>([])
   const [minimizedWindows, setMinimizedWindows] = useState<WindowId[]>([])
@@ -33,11 +34,29 @@ export default function Desktop() {
   const [showAboutOverlay, setShowAboutOverlay] = useState(false)
   const [konamiActive, setKonamiActive] = useState(false)
   const konamiIdx = useRef(0)
+  const desktopRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)")
+    let initialMode: "desktop" | "plain" = "desktop"
+    try {
+      if (localStorage.getItem("portfolio-view-mode") === "plain") initialMode = "plain"
+    } catch {}
+    setViewMode(initialMode)
     setIsMobile(mq.matches)
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
+
+    if (mq.matches || initialMode === "plain") {
+      setStartup("legacy")
+    } else {
+      setOpenWindows(["about"])
+      setWindowOrder(["about"])
+      setStartup(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "complete" : "blueprint")
+    }
+
+    const handler = (e: MediaQueryListEvent) => {
+      setIsMobile(e.matches)
+      if (e.matches) setStartup((current) => current === "blueprint" ? "complete" : current)
+    }
     mq.addEventListener("change", handler)
     return () => mq.removeEventListener("change", handler)
   }, [])
@@ -110,13 +129,13 @@ export default function Desktop() {
     { label: "Contact", onClick: () => toggleWindow("contact") },
   ]
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("portfolio-view-mode")
-      if (saved === "plain" || saved === "desktop") {
-        setViewMode(saved)
-      }
-    } catch {}
+  const finishBlueprint = useCallback(() => setStartup("complete"), [])
+  const finishLegacyStartup = useCallback(() => {
+    setStartup("complete")
+    setTimeout(() => {
+      setOpenWindows(["about"])
+      setWindowOrder(["about"])
+    }, 120)
   }, [])
 
   const handleSwitchMode = useCallback((targetMode: "desktop" | "plain") => {
@@ -136,20 +155,11 @@ export default function Desktop() {
 
   const focusedTitle = focusedWindow ? windows.find((w) => w.id === focusedWindow)?.title ?? null : null
 
+  const showBlueprint = startup === "blueprint" && viewMode === "desktop" && !isMobile
   return (
     <>
       <AnimatePresence>
-        {isBootLoading && (
-          <BootLoadingScreen
-            onComplete={() => {
-              setIsBootLoading(false)
-              setTimeout(() => {
-                setOpenWindows(["about"])
-                setWindowOrder(["about"])
-              }, 120)
-            }}
-          />
-        )}
+        {startup === "legacy" && <BootLoadingScreen onComplete={finishLegacyStartup} />}
       </AnimatePresence>
 
       {viewMode === "plain" ? (
@@ -158,6 +168,8 @@ export default function Desktop() {
         <MobileLayout onSwitchMode={handleSwitchMode} />
       ) : (
         <div
+          ref={desktopRef}
+          inert={showBlueprint}
           className="fixed inset-0 overflow-hidden desktop-bg"
           onContextMenu={(e) => {
             if ((e.target as Element).closest("[data-mac-window]")) return
@@ -192,8 +204,9 @@ export default function Desktop() {
                 key={win.id}
                 windowId={win.id}
                 title={win.title}
-                isOpen={!isBootLoading && openWindows.includes(win.id)}
+                isOpen={startup !== "legacy" && openWindows.includes(win.id)}
                 isFocused={focusedWindow === win.id}
+                deferEntrance={showBlueprint}
                 isMinimized={minimizedWindows.includes(win.id)}
                 onClose={() => closeWindow(win.id)}
                 onMinimize={() => minimizeWindow(win.id)}
@@ -210,22 +223,22 @@ export default function Desktop() {
           })}
 
           <div className="absolute right-6 top-[50px] flex flex-col gap-4 items-end pointer-events-none z-[5]">
-            <motion.div layout transition={{ type: "spring", bounce: 0, duration: 0.4 }} className="pointer-events-auto origin-top-right">
+            <motion.div data-blueprint="status" layout transition={{ type: "spring", bounce: 0, duration: 0.4 }} className="pointer-events-auto origin-top-right">
               <StatusWidget onContactClick={() => toggleWindow("contact")} />
             </motion.div>
-            <motion.div layout transition={{ type: "spring", bounce: 0, duration: 0.4 }} className="pointer-events-auto origin-top-right">
+            <motion.div data-blueprint="themes" layout transition={{ type: "spring", bounce: 0, duration: 0.4 }} className="pointer-events-auto origin-top-right">
               <ThemeWidget />
             </motion.div>
-            <motion.div layout transition={{ type: "spring", bounce: 0, duration: 0.4 }} className="pointer-events-auto origin-top-right mt-3">
+            <motion.div data-blueprint="activity" layout transition={{ type: "spring", bounce: 0, duration: 0.4 }} className="pointer-events-auto origin-top-right mt-3">
               <GitHubHeatmap />
             </motion.div>
           </div>
 
           <div className="absolute left-6 top-[50px] flex flex-col gap-9 items-start pointer-events-none z-[5]">
-            <motion.div layout transition={{ type: "spring", bounce: 0, duration: 0.4 }} className="pointer-events-auto origin-top-left">
+            <motion.div data-blueprint="reading" layout transition={{ type: "spring", bounce: 0, duration: 0.4 }} className="pointer-events-auto origin-top-left">
               <ReadingWidget />
             </motion.div>
-            <motion.div layout transition={{ type: "spring", bounce: 0, duration: 0.4 }} className="pointer-events-auto origin-top-left">
+            <motion.div data-blueprint="calendar" layout transition={{ type: "spring", bounce: 0, duration: 0.4 }} className="pointer-events-auto origin-top-left">
               <CalendarWidget />
             </motion.div>
             <motion.div layout transition={{ type: "spring", bounce: 0, duration: 0.4 }} className="pointer-events-auto origin-top-left">
@@ -336,6 +349,7 @@ export default function Desktop() {
         </div>
       )}
 
+      {showBlueprint && <DesktopBlueprint desktopRef={desktopRef} onComplete={finishBlueprint} />}
     </>
   )
 }
