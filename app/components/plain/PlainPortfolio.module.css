@@ -1,11 +1,18 @@
 .page {
-  --plain-sans: "Instagram Sans", "Onest Variable", var(--font-geist-sans), sans-serif;
+  --plain-sans: "Onest Variable", var(--font-geist-sans), sans-serif;
   --paper: color-mix(in srgb, #fff, #171717 var(--theme-mix, 0%));
   --ink: #171717;
   --secondary: #5e5e5e;
   --line: color-mix(in srgb, #e3e3e3, #383838 var(--theme-mix, 0%));
   --soft: color-mix(in srgb, #f5f5f5, #222 var(--theme-mix, 0%));
   --hover: color-mix(in srgb, #ededed, #303030 var(--theme-mix, 0%));
+  --glass-rim: #d2d4d8;
+  --glass-ink: #171717;
+  --glass-face:
+    radial-gradient(ellipse at 30% 10%, #fffc, #fff3 31%, transparent 54%),
+    linear-gradient(149deg, #ffffff63, transparent 40% 59%, #e8edf566 91%),
+    #fff;
+  --glass-edge: inset 0 1px 2px #fffc, inset 0 -2px 5px #a1aebb42;
   --heatmap-empty: var(--hover);
   --text-muted: var(--secondary);
   --measure: 872px;
@@ -79,7 +86,7 @@
   transform: translateY(0);
 }
 
-.controls, .contactActions {
+.contactActions {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -91,7 +98,7 @@
   text-underline-offset: 4px;
 }
 
-.button, .primaryButton, .iconButton {
+.button, .iconButton {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -121,23 +128,33 @@
   padding: 0;
 }
 
-.controls {
-  gap: 6px;
-}
-
-.profileControls {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-}
-
 .profileTools {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  align-self: stretch;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 98px repeat(2, 46px);
+  align-items: center;
+  align-self: start;
+  gap: 6px;
+}
+
+.profileTools > .iconButton {
+  width: 100%;
+}
+
+.profileTools > .iconButton, .introLinks .button {
+  border-color: var(--glass-rim);
+  border-radius: 999px;
+  background: var(--glass-face);
+  color: var(--glass-ink);
+  box-shadow: var(--glass-edge), 0 2px 4px #12101a24;
+}
+
+.profileTools > .iconButton:hover, .introLinks .button:hover {
+  border-color: color-mix(in srgb, var(--glass-ink) 30%, var(--glass-rim));
+  box-shadow: var(--glass-edge), 0 2px 5px #12101a36;
+}
+
+.profileTools > .iconButton:active, .introLinks .button:active {
+  box-shadow: var(--glass-edge), inset 0 2px 5px #12101a32;
 }
 
 :global(html):has(.searchDialog[open], .experienceDialog[open]) {
@@ -322,18 +339,6 @@
   color: var(--secondary);
 }
 
-.primaryButton {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
-}
-
-.primaryButton:hover {
-  background: var(--secondary);
-  border-color: var(--secondary);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--ink) 27%, transparent);
-}
-
 .content {
   width: min(100%, var(--measure));
   margin-inline: auto;
@@ -455,7 +460,10 @@
 }
 
 .visits {
+  grid-column: 3;
+  justify-self: center;
   gap: 5px;
+  white-space: nowrap;
 }
 
 .roles {
@@ -535,7 +543,6 @@
 
 .resumeLink {
   padding: 5px 9px 5px 5px;
-  border-color: color-mix(in srgb, var(--ink) 23%, var(--line));
 }
 
 .resumeLinkIcon {
@@ -543,9 +550,9 @@
   width: 24px;
   height: 24px;
   place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--paper);
+  border: 1px solid var(--glass-rim);
+  border-radius: 50%;
+  background: var(--glass-face);
 }
 
 .section {
@@ -909,9 +916,8 @@
   }
 
   .profileTools {
-    grid-column: 2;
-    flex-direction: row;
-    align-items: center;
+    grid-column: 1 / -1;
+    justify-self: end;
   }
 
   .experienceRow {

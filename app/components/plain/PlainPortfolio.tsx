@@ -246,21 +246,17 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
               </p>
             </div>
             <div className={styles.profileTools}>
-              <div className={styles.profileControls}>
-                <div className={styles.controls}>
-                  <PlainSearch />
-                  <button
-                    type="button"
-                    className={styles.iconButton}
-                    aria-label="Return to desktop view"
-                    title="Return to desktop view"
-                    onClick={() => onSwitchMode("desktop")}
-                  >
-                    <Monitor size={17} aria-hidden="true" />
-                  </button>
-                </div>
-                <ThemeSlider isDark={isDark} progress={themeProgress} onChange={setIsDark} />
-              </div>
+              <ThemeSlider isDark={isDark} progress={themeProgress} onChange={setIsDark} />
+              <PlainSearch />
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label="Return to desktop view"
+                title="Return to desktop view"
+                onClick={() => onSwitchMode("desktop")}
+              >
+                <Monitor size={17} aria-hidden="true" />
+              </button>
               {visits !== null && (
                 <span className={styles.visits}>
                   <Eye size={15} aria-hidden="true" /> {visits.toLocaleString()}
@@ -271,11 +267,11 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
           </div>
           <div className={styles.intro} data-tour-box>
             <div className={styles.bio}>
-              <p>I study Information Technology at K. J. Somaiya (KJSCE) in Mumbai. I build full-stack web apps and work on applied AI and machine learning, including real-time computer vision and evaluating language models with human feedback (RLHF).</p>
+              <p>I build full-stack web apps and real-time computer vision systems. I also evaluate language models and use human feedback to help align their behavior (RLHF).</p>
               <p>Outside of tech, I play football, read, solve puzzles, and explore visual effects.</p>
             </div>
             <ul className={styles.introLinks} aria-label="Contact, resume, and social links" data-lenis-prevent-horizontal>
-              <li><a href={"mailto:" + contact.email} className={styles.primaryButton}><Mail size={15} aria-hidden="true" /> Send an email</a></li>
+              <li><a href={"mailto:" + contact.email} className={styles.button}><Mail size={15} aria-hidden="true" /> Send an email</a></li>
               {profiles.map(({ name, href, icon: Icon }) => (
                 <li key={name}>
                   <a className={styles.button} href={href} target="_blank" rel="noreferrer">

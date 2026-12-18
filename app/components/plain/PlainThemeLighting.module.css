@@ -1,9 +1,8 @@
 .slider {
-  --glass-rim: color-mix(in srgb, #d2d4d8, #858087 var(--theme-mix, 0%));
   position: relative;
   isolation: isolate;
   display: grid;
-  width: 98px;
+  width: 100%;
   height: 38px;
   grid-template-columns: repeat(2, 1fr);
   padding: 3px;
@@ -12,7 +11,7 @@
   border-radius: 999px;
   background:
     linear-gradient(155deg, #fff5, transparent 35%, #ffffff2b 86%),
-    color-mix(in srgb, #f1f3f5ed, #242127df var(--theme-mix, 0%));
+    #f1f3f5;
   box-shadow: inset 0 2px 4px #32394426, inset 0 -1px 1px #fff9, 0 2px 5px #1c253017;
   cursor: grab;
   touch-action: none;
@@ -30,13 +29,10 @@
   inset: 2px auto 2px 2px;
   width: calc((100% - 4px) / 2);
   border: 1px solid #ffffff91;
-  border-bottom-color: color-mix(in srgb, #b9c1cc80, #4b433a69 var(--theme-mix, 0%));
+  border-bottom-color: #b9c1cc80;
   border-radius: 999px;
-  background:
-    radial-gradient(ellipse at 30% 10%, #fffc, #fff3 31%, transparent 54%),
-    linear-gradient(149deg, #ffffff63, transparent 40% 59%, #e8edf566 91%),
-    color-mix(in srgb, #fff, #4e4950 var(--theme-mix, 0%));
-  box-shadow: inset 0 1px 2px #fffc, inset 0 -2px 5px #a1aebb42, 0 2px 5px #12101a42;
+  background: var(--glass-face);
+  box-shadow: var(--glass-edge), 0 2px 5px #12101a42;
 }
 
 .thumb::after {
@@ -48,16 +44,14 @@
 }
 
 .sun, .moon {
+  color: #62666e;
   pointer-events: none;
   filter: drop-shadow(0 1px 1px #ffffff45);
 }
 
-.sun {
-  color: color-mix(in srgb, #282a2d, #b7a86e var(--theme-mix, 0%));
-}
-
-.moon {
-  color: color-mix(in srgb, #62666e, #f1edf9 var(--theme-mix, 0%));
+.slider[aria-checked="false"] .sun,
+.slider[aria-checked="true"] .moon {
+  color: var(--glass-ink);
 }
 
 .lighting {
