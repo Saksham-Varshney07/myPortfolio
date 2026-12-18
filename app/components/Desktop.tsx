@@ -27,8 +27,6 @@ const PlainPortfolio = dynamic(() => import("./plain/PlainPortfolio"), {
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]
 type ViewMode = "desktop" | "plain"
 const VIEW_KEY = "portfolio-view-mode"
-const PLAIN_INTRO_KEY = "portfolio-plain-intro-seen"
-const DESKTOP_INTRO_KEY = "portfolio-desktop-intro-seen"
 
 export default function Desktop() {
   const [viewMode, setViewMode] = useState<ViewMode>("plain")
@@ -45,32 +43,15 @@ export default function Desktop() {
   const konamiIdx = useRef(0)
   const desktopRef = useRef<HTMLDivElement>(null)
   const initialized = useRef(false)
-  const hasSeenDesktopIntro = useRef(false)
-
-  const markPlainIntroSeen = useCallback(() => {
-    try {
-      localStorage.setItem(PLAIN_INTRO_KEY, "true")
-    } catch {}
-  }, [])
-
-  const startDesktopIntro = useCallback(() => {
-    hasSeenDesktopIntro.current = true
-    try {
-      localStorage.setItem(DESKTOP_INTRO_KEY, "true")
-    } catch {}
-    setStartup("blueprint")
-  }, [])
+  const playedIntros = useRef(new Set<ViewMode>())
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)")
     if (!initialized.current) {
       initialized.current = true
       let savedMode: string | null = null
-      let hasSeenPlainIntro = false
       try {
         savedMode = localStorage.getItem(VIEW_KEY)
-        hasSeenPlainIntro = localStorage.getItem(PLAIN_INTRO_KEY) === "true"
-        hasSeenDesktopIntro.current = localStorage.getItem(DESKTOP_INTRO_KEY) === "true"
         if (savedMode === null) localStorage.setItem(VIEW_KEY, "plain")
       } catch {}
 
@@ -84,14 +65,12 @@ export default function Desktop() {
       } else {
         setOpenWindows(["about"])
         setWindowOrder(["about"])
-        if (initialMode === "desktop" && canAnimate && !hasSeenDesktopIntro.current) {
-          startDesktopIntro()
-        } else {
-          if (initialMode === "plain") {
-            setPlainEntry(!hasSeenPlainIntro && canAnimate && !window.location.hash ? "tour" : "startup")
-          }
-          setStartup("complete")
-        }
+        const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[]
+        const isSectionLink = !!window.location.hash && navigation?.type !== "reload"
+        const playIntro = canAnimate && (initialMode === "desktop" || !isSectionLink)
+        if (playIntro) playedIntros.current.add(initialMode)
+        if (initialMode === "plain") setPlainEntry(playIntro ? "tour" : "startup")
+        setStartup(initialMode === "desktop" && playIntro ? "blueprint" : "complete")
       }
     }
 
@@ -101,7 +80,7 @@ export default function Desktop() {
     }
     mq.addEventListener("change", handler)
     return () => mq.removeEventListener("change", handler)
-  }, [startDesktopIntro])
+  }, [])
 
   useEffect(() => {
     if (!siteConfig.features.konami) return
@@ -180,12 +159,12 @@ export default function Desktop() {
     }, 120)
   }, [])
 
-  const switchMode = useCallback((targetMode: ViewMode) => {
+  const switchMode = useCallback((targetMode: ViewMode, playIntro = false) => {
     if (viewMode === "plain" && window.location.hash) {
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search)
     }
     window.scrollTo({ top: 0, behavior: "instant" })
-    setPlainEntry("none")
+    setPlainEntry(targetMode === "plain" && playIntro ? "tour" : "none")
     setViewMode(targetMode)
     try {
       localStorage.setItem(VIEW_KEY, targetMode)
@@ -196,15 +175,18 @@ export default function Desktop() {
     if (targetMode === viewMode || modeWipe) return
     const canAnimate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (canAnimate) {
-      if (targetMode === "desktop" && !isMobile && !hasSeenDesktopIntro.current) {
-        startDesktopIntro()
+      if (!isMobile && !playedIntros.current.has(targetMode)) {
+        playedIntros.current.add(targetMode)
+        if (targetMode === "desktop") setStartup("blueprint")
+        switchMode(targetMode, true)
       } else {
         setModeWipe({ target: targetMode, phase: "cover" })
         return
       }
+    } else {
+      switchMode(targetMode)
     }
-    switchMode(targetMode)
-  }, [isMobile, modeWipe, startDesktopIntro, switchMode, viewMode])
+  }, [isMobile, modeWipe, switchMode, viewMode])
 
   if (isMobile === null) return null
 
@@ -222,7 +204,6 @@ export default function Desktop() {
           onSwitchMode={handleSwitchMode}
           entry={plainEntry}
           switchingMode={!!modeWipe}
-          onTourSeen={markPlainIntroSeen}
         />
       ) : isMobile ? (
         <MobileLayout onSwitchMode={handleSwitchMode} switchingMode={!!modeWipe} />

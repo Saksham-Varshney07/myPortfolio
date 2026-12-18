@@ -1,5 +1,26 @@
+@font-face {
+  font-family: "Instagram Sans";
+  src: local("InstagramSans-Light"), local("Instagram Sans Light");
+  font-style: normal;
+  font-weight: 300;
+}
+
+@font-face {
+  font-family: "Instagram Sans";
+  src: local("InstagramSans-Regular"), local("Instagram Sans Regular"), local("Instagram Sans");
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Instagram Sans";
+  src: local("InstagramSans-Medium"), local("Instagram Sans Medium");
+  font-style: normal;
+  font-weight: 500;
+}
+
 .page {
-  --plain-sans: "Instagram Sans", "Onest Variable", var(--font-geist-sans), sans-serif;
+  --plain-sans: "Instagram Sans", sans-serif;
   --paper: color-mix(in srgb, #fff, #171717 var(--theme-mix, 0%));
   --ink: #171717;
   --secondary: #5e5e5e;
@@ -182,10 +203,14 @@
   --accent-subtle: var(--hover);
   --btn-shadow: none;
   --experience-status-font: var(--plain-sans);
-  --experience-timer-font: var(--font-geist-mono), monospace;
+  --experience-timer-font: var(--plain-sans);
   margin: auto;
   max-height: 85dvh;
   font-family: var(--plain-sans);
+}
+
+.experienceDialog :global(.font-mono) {
+  font-family: inherit;
 }
 
 .experienceDialog h2 {
@@ -444,7 +469,6 @@
 
 .visits, .date {
   color: var(--secondary);
-  font-family: var(--font-geist-mono), monospace;
   font-size: 12px;
 }
 
@@ -629,7 +653,6 @@
   flex-wrap: wrap;
   gap: 5px;
   color: var(--secondary);
-  font-family: var(--font-geist-mono), monospace;
   font-size: 11px;
 }
 
@@ -839,7 +862,6 @@
   flex-wrap: wrap;
   gap: 6px 10px;
   color: var(--secondary);
-  font-family: var(--font-geist-mono), monospace;
   font-size: 11px;
 }
 

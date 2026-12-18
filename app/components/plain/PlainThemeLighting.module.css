@@ -76,7 +76,6 @@
     radial-gradient(ellipse 76px 92px at var(--light-x) var(--light-y), #ffd59432, transparent 100%),
     radial-gradient(ellipse clamp(215px, 36vw, 550px) 47vh at var(--light-x) var(--pool-y), #ffe0aa23, #ffb46014 35%, transparent 86%),
     radial-gradient(ellipse clamp(236px, 51vw, 715px) 72vh at var(--light-x) var(--pool-y), transparent 16%, #0002 41%, #0007 79%, #0008 100%);
-  animation: room-light 720ms ease-out both;
 }
 
 .cord {
@@ -116,6 +115,7 @@
 }
 
 .bulb:active { cursor: grabbing; }
+.bulb:disabled { pointer-events: none; }
 
 .bulb:focus-visible {
   outline: none;
@@ -183,11 +183,6 @@
   content: "";
 }
 
-@keyframes room-light {
-  from { opacity: .35; }
-  to { opacity: 1; }
-}
-
 @keyframes lamp-ignition {
   0%, 35% { filter: brightness(.55); }
   72% { filter: brightness(1.18); }
@@ -195,6 +190,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glass, .shade { animation: none; }
+  .glass { animation: none; }
   .thumb { transition: none; }
 }

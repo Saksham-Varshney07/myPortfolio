@@ -1,9 +1,8 @@
 "use client"
 
-import "@fontsource-variable/onest"
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import Image from "next/image"
-import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionStyle } from "framer-motion"
+import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionStyle } from "framer-motion"
 import {
   ArrowUp, ArrowUpRight, BrainCircuit, BriefcaseBusiness, Check, Clapperboard, Copy, Eye,
   Github, Linkedin, Lock, Mail, Monitor, Paperclip, ScanEye,
@@ -95,11 +94,10 @@ function OfferStatus({ offer }: { offer: RedactedOfferMeta }) {
   )
 }
 
-export default function PlainPortfolio({ onSwitchMode, entry, switchingMode, onTourSeen }: {
+export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
   onSwitchMode: (mode: "desktop" | "plain") => void
   entry: "none" | "tour" | "startup"
   switchingMode: boolean
-  onTourSeen: () => void
 }) {
   const [tourPhase, setTourPhase] = useState<"drawing" | "reveal" | null>(entry === "tour" ? "drawing" : null)
   const [showStartupBlur, setShowStartupBlur] = useState(entry === "startup")
@@ -123,15 +121,15 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode, onT
   })
 
   useLayoutEffect(() => {
-    if (entry === "tour") return
     const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[]
-    if (entry === "startup" && navigation?.type === "reload") {
+    if (entry !== "none" && navigation?.type === "reload") {
       if (window.location.hash) {
         window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search)
       }
       window.scrollTo({ top: 0, behavior: "instant" })
       return
     }
+    if (entry === "tour") return
     const anchor = document.getElementById(window.location.hash.slice(1))
     anchor?.scrollIntoView({ behavior: "instant" })
   }, [entry])
@@ -171,7 +169,7 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode, onT
       style={{ "--theme-mix": themeMix, position: tourPhase ? "relative" : undefined } as MotionStyle}
       data-plain-theme={darkPalette ? "dark" : "light"}
     >
-      {tourPhase ? <PlainViewTour phase={tourPhase} onPhaseChange={setTourPhase} onSeen={onTourSeen} /> :
+      {tourPhase ? <PlainViewTour phase={tourPhase} onPhaseChange={setTourPhase} /> :
         <PlainViewEffects pageRef={pageRef} />}
       {showStartupBlur && (
         <div
@@ -181,7 +179,9 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode, onT
           onAnimationEnd={() => setShowStartupBlur(false)}
         />
       )}
-      {isDark && <PendantLamp progress={themeProgress} />}
+      <AnimatePresence>
+        {isDark && <PendantLamp key="pendant-lamp" progress={themeProgress} />}
+      </AnimatePresence>
       <dialog
         ref={experienceDialog}
         className={styles.experienceDialog}

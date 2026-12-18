@@ -1,7 +1,7 @@
 "use client"
 
 import { useLayoutEffect, useRef, type PointerEvent } from "react"
-import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionStyle, type MotionValue } from "framer-motion"
+import { animate, motion, useMotionValue, usePresence, useReducedMotion, useSpring, useTransform, type MotionStyle, type MotionValue } from "framer-motion"
 import { Moon, Sun } from "lucide-react"
 import styles from "./PlainThemeLighting.module.css"
 
@@ -88,8 +88,9 @@ export function ThemeSlider({ isDark, progress, onChange }: {
 }
 
 export function PendantLamp({ progress }: { progress: MotionValue<number> }) {
+  const [isPresent, removeLamp] = usePresence()
   const x = useMotionValue(0)
-  const y = useMotionValue(-72)
+  const y = useMotionValue(-80)
   const reduceMotion = useReducedMotion()
   const targetBendX = useTransform([x, y], ([dx, dy]: number[]) => cordControl(dx, dy).x)
   const targetBendY = useTransform([x, y], ([dx, dy]: number[]) => cordControl(dx, dy).y)
@@ -106,7 +107,7 @@ export function PendantLamp({ progress }: { progress: MotionValue<number> }) {
       cy: Math.max(0, Math.min(height + sway, cy)),
     }
   })
-  const cordPath = useTransform(cord, ({ x, y, cx, cy }) => `M 0 0 Q ${cx} ${cy} ${x} ${y}`)
+  const cordPath = useTransform(cord, ({ x, y, cx, cy }) => y > 0 ? `M 0 0 Q ${cx} ${cy} ${x} ${y}` : "M 0 0")
   const bulbTilt = useTransform(cord, ({ x, y, cx, cy }) => {
     const tangent = Math.atan2(cx - x, Math.max(1, y - cy)) * 180 / Math.PI
     return Math.max(-24, Math.min(24, tangent * .38))
@@ -119,6 +120,7 @@ export function PendantLamp({ progress }: { progress: MotionValue<number> }) {
   const position = useRef({ x: 0, y: 0 })
   const drag = useRef<{ id: number; pointerX: number; pointerY: number; x: number; y: number } | null>(null)
   const moved = useRef(false)
+  const retracting = useRef(false)
   const kickTimer = useRef<number | undefined>(undefined)
 
   useLayoutEffect(() => {
@@ -143,6 +145,7 @@ export function PendantLamp({ progress }: { progress: MotionValue<number> }) {
     const resize = () => {
       window.clearTimeout(kickTimer.current)
       measure()
+      if (retracting.current) return
       if (!drag.current) position.current = { x: 0, y: restHeight.current }
       x.jump(position.current.x)
       y.jump(position.current.y)
@@ -155,6 +158,36 @@ export function PendantLamp({ progress }: { progress: MotionValue<number> }) {
       y.stop()
     }
   }, [reduceMotion, x, y])
+
+  useLayoutEffect(() => {
+    if (isPresent) {
+      if (retracting.current) {
+        retracting.current = false
+        animate(x, 0, { type: "spring", stiffness: 94, damping: 9 })
+        animate(y, restHeight.current, { type: "spring", stiffness: 88, damping: 12 })
+      }
+      return
+    }
+
+    retracting.current = true
+    drag.current = null
+    position.current = { x: 0, y: restHeight.current }
+    window.clearTimeout(kickTimer.current)
+    if (reduceMotion) {
+      removeLamp?.()
+      return
+    }
+
+    const center = animate(x, 0, { duration: .44, ease: "easeOut" })
+    const lift = animate(y, -80, { duration: .62, ease: [.4, 0, .65, 1] })
+    let cancelled = false
+    void lift.then(() => { if (!cancelled) removeLamp?.() })
+    return () => {
+      cancelled = true
+      center.stop()
+      lift.stop()
+    }
+  }, [isPresent, reduceMotion, removeLamp, x, y])
 
   function place(nextX: number, nextY: number, immediate = false) {
     const { width, height } = bounds.current
@@ -211,8 +244,8 @@ export function PendantLamp({ progress }: { progress: MotionValue<number> }) {
   }
 
   return (
-    <motion.div ref={stage} className={styles.lighting} style={{ "--light-x": lightX, "--light-y": lightY, opacity: progress } as MotionStyle}>
-      <div className={styles.shade} aria-hidden="true" />
+    <motion.div ref={stage} className={styles.lighting} style={{ "--light-x": lightX, "--light-y": lightY } as MotionStyle}>
+      <motion.div className={styles.shade} style={{ opacity: progress }} aria-hidden="true" />
       <svg className={styles.cord} aria-hidden="true">
         <motion.path d={cordPath} />
         <motion.path d={cordPath} />
@@ -222,6 +255,7 @@ export function PendantLamp({ progress }: { progress: MotionValue<number> }) {
         className={styles.bulb}
         style={{ x, y, rotate: bulbTilt }}
         aria-label="Move hanging light bulb"
+        disabled={!isPresent}
         title="Drag the bulb or use the arrow keys"
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
