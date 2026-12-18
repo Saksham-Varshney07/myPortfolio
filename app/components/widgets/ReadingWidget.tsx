@@ -8,6 +8,8 @@ interface Book {
   title: string
   author: string
   genre: string
+  cover: string
+  href: string
   status?: "reading" | "completed"
 }
 
@@ -16,27 +18,37 @@ export const books: Book[] = [
     title: "Dark Matter",
     author: "Blake Crouch",
     genre: "Sci-Fi",
+    cover: "/books/dark-matter.jpg",
+    href: "https://www.penguinrandomhouse.com/books/253400/dark-matter-by-blake-crouch/9781101904244/",
     status: "reading",
   },
   {
     title: "Ikigai",
     author: "Héctor García",
     genre: "Life",
+    cover: "/books/ikigai.jpg",
+    href: "https://www.penguinrandomhouse.com/books/549469/ikigai-by-hector-garcia-and-francesc-miralles/9780143130727/",
   },
   {
     title: "Buildit",
     author: "Albinder Dhindsa",
     genre: "Entrepreneurship",
+    cover: "/books/buildit.jpg",
+    href: "https://www.midlandbookshop.com/en/product/buildit-building-blinkit-in-an-evolving-india",
   },
   {
     title: "Subtle Art of Not Giving A F*ck",
     author: "Mark Manson",
     genre: "Self-help",
+    cover: "/books/subtle-art.jpg",
+    href: "https://markmanson.net/books/subtle-art",
   },
   {
     title: "Diary Of A Wimpy Kid : Old School",
     author: "Jeff Kinney",
     genre: "Comic",
+    cover: "/books/old-school.jpg",
+    href: "https://www.abramsbooks.com/product/old-school-diary-of-a-wimpy-kid-10_9781419741968/",
   },
 ]
 

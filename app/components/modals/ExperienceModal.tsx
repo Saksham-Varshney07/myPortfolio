@@ -36,9 +36,11 @@ function CloseExperienceButton({ onClose }: { onClose: () => void }) {
 function RedactedModalContent({
   experience,
   onClose,
+  showSummary,
 }: {
   experience: ExperienceItem
   onClose: () => void
+  showSummary: boolean
 }) {
   const redacted = experience.redacted!
   const countdown = useRevealCountdown(redacted.revealDate, redacted.cycleStartDate, 1000)
@@ -105,6 +107,7 @@ function RedactedModalContent({
 
       {/* Scrollable Body */}
       <div className="min-h-0 px-6 py-5 overflow-y-auto mac-scrollbar space-y-5">
+        {showSummary && <p data-experience-work>{experience.description}</p>}
         {/* Live Decryption Timer Box */}
         <div
           className="p-4 space-y-3"
@@ -117,7 +120,10 @@ function RedactedModalContent({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[var(--indicator-color)] animate-pulse" />
-              <span className="font-minecraft text-[11px] tracking-wide" style={{ color: "var(--text-primary)" }}>
+              <span
+                className="text-[11px] tracking-wide"
+                style={{ color: "var(--text-primary)", fontFamily: "var(--experience-status-font, 'Minecraft', monospace)" }}
+              >
                 {formatRevealingLabel(countdown)}
               </span>
             </div>
@@ -126,7 +132,7 @@ function RedactedModalContent({
             </span>
           </div>
 
-          {/* 4-Unit Pixel Timer */}
+          {/* Four-unit countdown */}
           <div className="grid grid-cols-4 gap-2">
             {timerUnits.map((unit) => (
               <div
@@ -137,7 +143,11 @@ function RedactedModalContent({
                   border: "1px solid var(--widget-border)",
                 }}
               >
-                <div className="font-press-start text-[14px] sm:text-[16px] leading-none" style={{ color: "var(--text-primary)" }}>
+                <div
+                  data-countdown-value
+                  className="text-[14px] sm:text-[16px] leading-none"
+                  style={{ color: "var(--text-primary)", fontFamily: "var(--experience-timer-font, 'PressStart', 'Press Start 2P', monospace)" }}
+                >
                   {unit.value}
                 </div>
                 <div className="font-mono text-[8.5px] uppercase tracking-[0.14em] mt-1.5" style={{ color: "var(--text-muted)" }}>
@@ -217,11 +227,14 @@ function RedactedModalContent({
   )
 }
 
-export function ExperienceDetails({ experience, onClose }: {
+export function ExperienceDetails({ experience, onClose, showSummary = false }: {
   experience: ExperienceItem
   onClose: () => void
+  showSummary?: boolean
 }) {
-  if (experience.redacted) return <RedactedModalContent experience={experience} onClose={onClose} />
+  if (experience.redacted) {
+    return <RedactedModalContent experience={experience} onClose={onClose} showSummary={showSummary} />
+  }
 
   return (
     <>
@@ -240,6 +253,7 @@ export function ExperienceDetails({ experience, onClose }: {
 
       {/* Scrollable Body */}
       <div className="min-h-0 px-6 py-5 overflow-y-auto space-y-6">
+        {showSummary && <p data-experience-work>{experience.description}</p>}
         {/* Tech */}
         <div>
           <p
@@ -270,7 +284,7 @@ export function ExperienceDetails({ experience, onClose }: {
                 >
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="text-[12px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                <span data-experience-work className="text-[12px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                   {a}
                 </span>
               </li>
@@ -368,7 +382,7 @@ export default function ExperienceModal({ experience, isOpen, onClose }: Experie
                 exit={{ opacity: 0, transition: { duration: 0.05 } }}
                 className="flex flex-col min-h-0 flex-1 overflow-hidden"
               >
-                <RedactedModalContent experience={experience} onClose={onClose} />
+                <RedactedModalContent experience={experience} onClose={onClose} showSummary={false} />
               </motion.div>
             ) : (
               <ExperienceDetails experience={experience} onClose={onClose} />

@@ -1,21 +1,22 @@
 "use client"
 
+import "@fontsource-variable/onest"
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import Image from "next/image"
 import {
-  ArrowUp, ArrowUpRight, Check, Copy, Eye,
-  Github, Linkedin, Lock, Mail, Monitor, Moon, Paperclip, Sun,
+  ArrowUp, ArrowUpRight, BrainCircuit, BriefcaseBusiness, Check, Clapperboard, Copy, Eye,
+  Github, Linkedin, Lock, Mail, Monitor, Moon, Paperclip, ScanEye, Sun,
 } from "lucide-react"
 import { SiLeetcode, SiX } from "react-icons/si"
 import { education, experience, type ExperienceItem, type RedactedOfferMeta } from "@/config/experience"
 import { projects } from "@/config/projects"
 import { siteConfig } from "@/config/siteConfig"
-import { skills } from "@/config/skills"
 import { formatRevealingLabel, useRevealCountdown } from "@/lib/countdown"
 import { useVisitorCount } from "@/lib/useVisitorCount"
 import { ExperienceDetails } from "../modals/ExperienceModal"
-import { books } from "../widgets/ReadingWidget"
+import PlainBooks from "./PlainBooks"
 import PlainSearch from "./PlainSearch"
+import PlainSkills from "./PlainSkills"
 import ThemeRise, { THEME_RISE_DURATION, type PlainTheme } from "./ThemeRise"
 import PlainViewEffects from "./PlainViewEffects"
 import styles from "./PlainPortfolio.module.css"
@@ -28,6 +29,12 @@ const experienceGroups = [
   { label: "Upcoming roles", items: experience.filter((item) => item.redacted) },
   { label: "Past roles", items: experience.filter((item) => !item.redacted) },
 ]
+
+const experienceIcons = new Map([
+  ["SkipQ", ScanEye],
+  ["Outlier.ai", BrainCircuit],
+  ["Fiverr", Clapperboard],
+])
 
 const profiles = [
   { name: "GitHub", href: social.github, icon: Github },
@@ -78,7 +85,7 @@ function OfferStatus({ offer }: { offer: RedactedOfferMeta }) {
   const countdown = useRevealCountdown(offer.revealDate, offer.cycleStartDate)
   return (
     <div className={styles.offerStatus}>
-      <span><Lock size={13} aria-hidden="true" /> {offer.id} · Classified</span>
+      <span>{offer.id}</span>
       <progress aria-label="Reveal progress" value={countdown?.progress ?? 0} max={1} />
       <span>{formatRevealingLabel(countdown)}</span>
     </div>
@@ -92,6 +99,7 @@ export default function PlainPortfolio({ onSwitchMode }: {
   const [risingTheme, setRisingTheme] = useState<PlainTheme | null>(null)
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle")
   const [selectedExperience, setSelectedExperience] = useState<ExperienceItem | null>(null)
+  const [experienceClosing, setExperienceClosing] = useState(false)
   const experienceDialog = useRef<HTMLDialogElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
   const visits = useVisitorCount()
@@ -107,9 +115,17 @@ export default function PlainPortfolio({ onSwitchMode }: {
     }
   }, [selectedExperience])
 
-  function closeExperience() {
-    experienceDialog.current?.close()
-  }
+  useEffect(() => {
+    const dialog = experienceDialog.current
+    if (!experienceClosing || !dialog?.open) return
+
+    let active = true
+    const animations = dialog.getAnimations?.() ?? []
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (active && dialog.open) dialog.close()
+    })
+    return () => { active = false }
+  }, [experienceClosing])
 
   useEffect(() => {
     if (!risingTheme) return
@@ -153,13 +169,27 @@ export default function PlainPortfolio({ onSwitchMode }: {
         ref={experienceDialog}
         className={styles.experienceDialog}
         aria-label={selectedExperience?.role}
+        data-closing={experienceClosing ? "" : undefined}
         data-lenis-prevent
-        onClose={() => setSelectedExperience(null)}
+        onCancel={(event) => {
+          event.preventDefault()
+          setExperienceClosing(true)
+        }}
+        onClose={() => {
+          setExperienceClosing(false)
+          setSelectedExperience(null)
+        }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) closeExperience()
+          if (event.target === event.currentTarget) setExperienceClosing(true)
         }}
       >
-        {selectedExperience && <ExperienceDetails experience={selectedExperience} onClose={closeExperience} />}
+        {selectedExperience && (
+          <ExperienceDetails
+            experience={selectedExperience}
+            showSummary
+            onClose={() => setExperienceClosing(true)}
+          />
+        )}
       </dialog>
       <a className={styles.skipLink} href="#portfolio-content">Skip to content</a>
       <main id="portfolio-content" className={styles.content} tabIndex={-1}>
@@ -258,35 +288,43 @@ export default function PlainPortfolio({ onSwitchMode }: {
               <div key={label}>
                 <h3 className={styles.experienceGroupTitle}>{label}</h3>
                 <ul className={styles.experienceList}>
-                  {items.map((item) => (
-                    <li
-                      key={item.redacted?.id ?? item.company}
-                      className={styles.experienceRow}
-                      data-classified={item.redacted ? "" : undefined}
-                    >
-                      <p className={styles.date}>{item.period}</p>
-                      <div>
-                        <h4>{item.role}</h4>
-                        {!item.redacted && <p className={styles.company}>{item.company}</p>}
-                        <p className={styles.summary}>{item.description}</p>
-                        {item.redacted ? <OfferStatus offer={item.redacted} /> : <Tags items={item.tech} />}
-                      </div>
-                      <button
-                        type="button"
-                        className={styles.experienceTrigger}
-                        aria-haspopup="dialog"
-                        aria-label={item.redacted
-                          ? "Inspect classified offer for " + item.role
-                          : "Read more about " + item.role + " at " + item.company}
-                        onClick={() => setSelectedExperience(item)}
+                  {items.map((item) => {
+                    const Icon = item.redacted ? Lock : experienceIcons.get(item.company) ?? BriefcaseBusiness
+                    return (
+                      <li
+                        key={item.redacted?.id ?? item.company}
+                        className={styles.experienceRow}
+                        data-classified={item.redacted ? "" : undefined}
                       >
-                        <ArrowUpRight className={styles.experienceArrow} size={15} aria-hidden="true" />
-                        <span className={styles.experienceHint} aria-hidden="true">
-                          {item.redacted ? "Inspect offer" : "Click to read more"}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                        <div className={styles.experienceIdentity}>
+                          <span className={styles.experienceIcon}><Icon size={22} aria-hidden="true" /></span>
+                          <div>
+                            <h4>{item.redacted ? "Confidential company" : item.company}</h4>
+                            <p className={styles.experienceRole}>{item.role}</p>
+                          </div>
+                        </div>
+                        <div className={styles.experienceMeta}>
+                          <p>{item.period}</p>
+                          {item.redacted && <p className={styles.experienceLocation}>{item.redacted.location}</p>}
+                        </div>
+                        {item.redacted && <OfferStatus offer={item.redacted} />}
+                        <button
+                          type="button"
+                          className={styles.experienceTrigger}
+                          aria-haspopup="dialog"
+                          aria-label={item.redacted
+                            ? "Inspect classified offer for " + item.role
+                            : "Read more about " + item.role + " at " + item.company}
+                          onClick={() => setSelectedExperience(item)}
+                        >
+                          <ArrowUpRight className={styles.experienceArrow} size={15} aria-hidden="true" />
+                          <span className={styles.experienceHint} aria-hidden="true">
+                            {item.redacted ? "Inspect offer" : "Click to read more"}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
                 </ul>
               </div>
             ))}
@@ -314,15 +352,8 @@ export default function PlainPortfolio({ onSwitchMode }: {
           </div>
         </Section>
 
-        <Section id="skills" title="Skills">
-          <dl className={styles.skillRows}>
-            {Object.entries(skills).map(([category, items]) => (
-              <div key={category}>
-                <dt>{category}</dt>
-                <dd><Tags items={items} /></dd>
-              </div>
-            ))}
-          </dl>
+        <Section id="skills" title="Skills & Technologies">
+          <PlainSkills />
         </Section>
 
         <Section id="education" title="Education">
@@ -336,17 +367,7 @@ export default function PlainPortfolio({ onSwitchMode }: {
         </Section>
 
         <Section id="reading-list" title="Reading List">
-          <ul className={styles.rows}>
-            {books.map((book) => (
-              <li key={book.title} className={styles.book}>
-                <div>
-                  <h3>{book.title}</h3>
-                  <p>{book.author} · {book.genre}</p>
-                </div>
-                {book.status === "reading" && <span className={styles.readingStatus}>Currently reading</span>}
-              </li>
-            ))}
-          </ul>
+          <PlainBooks />
         </Section>
 
         <Section id="contact" title="Contact">

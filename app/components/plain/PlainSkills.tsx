@@ -1,0 +1,49 @@
+import { BrainCircuit, Code2, Database, type LucideIcon } from "lucide-react"
+import type { IconType } from "react-icons"
+import {
+  SiC, SiCplusplus, SiCss, SiExpress, SiFirebase, SiGit, SiHtml5, SiJavascript, SiMongodb,
+  SiMysql, SiNodedotjs, SiNumpy, SiPandas, SiPostgresql, SiPython, SiPytorch, SiReact,
+} from "react-icons/si"
+import { skills } from "@/config/skills"
+import styles from "./PlainPortfolio.module.css"
+
+const skillIcons: Partial<Record<string, IconType | LucideIcon>> = {
+  "C++": SiCplusplus,
+  C: SiC,
+  Python: SiPython,
+  JavaScript: SiJavascript,
+  HTML: SiHtml5,
+  CSS: SiCss,
+  NodeJS: SiNodedotjs,
+  ExpressJS: SiExpress,
+  ReactJS: SiReact,
+  Git: SiGit,
+  PostgreSQL: SiPostgresql,
+  MySQL: SiMysql,
+  MongoDB: SiMongodb,
+  "Firebase (Firestore)": SiFirebase,
+  SQL: Database,
+  PyTorch: SiPytorch,
+  Pandas: SiPandas,
+  NumPy: SiNumpy,
+  "Machine Learning": BrainCircuit,
+}
+
+const portfolioSkills = [...new Set(
+  Object.entries(skills).filter(([category]) => category !== "Others").flatMap(([, items]) => items)
+)]
+export default function PlainSkills() {
+  return (
+    <ul className={styles.skillBadges} aria-label="Skills and technologies">
+      {portfolioSkills.map((skill) => {
+        const Icon = skillIcons[skill] ?? Code2
+        return (
+          <li key={skill}>
+            <Icon size={18} aria-hidden="true" />
+            <span>{skill}</span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
