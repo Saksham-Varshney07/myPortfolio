@@ -22,10 +22,6 @@
   background: var(--canvas);
 }
 
-.wireframe text {
-  font-family: var(--plain-sans);
-}
-
 .tour[data-plain-tour="reveal"] .wireframe {
   mask-image: linear-gradient(
     to bottom,
@@ -51,7 +47,7 @@
   border-radius: 4px;
   background: var(--canvas);
   color: var(--measure);
-  font: 500 12px var(--plain-sans);
+  font: 500 12px var(--font-geist-mono), monospace;
 }
 
 .skip:not(:focus-visible) {

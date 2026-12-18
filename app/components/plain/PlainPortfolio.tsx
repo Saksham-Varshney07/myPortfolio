@@ -1,5 +1,6 @@
 "use client"
 
+import "@fontsource-variable/onest"
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import Image from "next/image"
 import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionStyle } from "framer-motion"
