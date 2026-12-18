@@ -38,7 +38,7 @@ export default function PlainSkills() {
       {portfolioSkills.map((skill) => {
         const Icon = skillIcons[skill] ?? Code2
         return (
-          <li key={skill}>
+          <li key={skill} data-tour-box>
             <Icon size={18} aria-hidden="true" />
             <span>{skill}</span>
           </li>

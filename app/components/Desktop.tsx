@@ -16,15 +16,20 @@ import ThemeWidget from "./widgets/ThemeWidget"
 import { ContextMenu, MenuItem } from "./ContextMenu"
 import BootLoadingScreen from "./BootLoadingScreen"
 import DesktopBlueprint from "./DesktopBlueprint"
+import styles from "./DesktopModeTransition.module.css"
 import { SolaceFieldShader } from "./solace-field-shader"
 import { siteConfig } from "@/config/siteConfig"
 import { windows, type WindowId } from "@/config/windows"
-const PlainPortfolio = dynamic(() => import("./plain/PlainPortfolio"))
+const PlainPortfolio = dynamic(() => import("./plain/PlainPortfolio"), {
+  loading: () => <div className="fixed inset-0 bg-white" aria-hidden="true" />,
+})
 
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]
 
 export default function Desktop() {
   const [viewMode, setViewMode] = useState<"desktop" | "plain">("desktop")
+  const [plainEntry, setPlainEntry] = useState<"none" | "tour" | "startup">("none")
+  const [desktopWipe, setDesktopWipe] = useState<"cover" | "reveal" | null>(null)
   const [startup, setStartup] = useState<"pending" | "blueprint" | "legacy" | "complete">("pending")
   const [isMobile, setIsMobile] = useState<boolean | null>(null)
   const [openWindows, setOpenWindows] = useState<WindowId[]>([])
@@ -45,12 +50,17 @@ export default function Desktop() {
     setViewMode(initialMode)
     setIsMobile(mq.matches)
 
-    if (mq.matches || initialMode === "plain") {
+    if (mq.matches && initialMode === "desktop") {
       setStartup("legacy")
     } else {
       setOpenWindows(["about"])
       setWindowOrder(["about"])
-      setStartup(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "complete" : "blueprint")
+      if (initialMode === "plain") {
+        setPlainEntry("startup")
+        setStartup("complete")
+      } else {
+        setStartup(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "complete" : "blueprint")
+      }
     }
 
     const handler = (e: MediaQueryListEvent) => {
@@ -138,18 +148,28 @@ export default function Desktop() {
     }, 120)
   }, [])
 
-  const handleSwitchMode = useCallback((targetMode: "desktop" | "plain") => {
-    if (targetMode === viewMode) return
-
+  const switchMode = useCallback((targetMode: "desktop" | "plain") => {
     if (viewMode === "plain" && window.location.hash) {
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search)
     }
     window.scrollTo({ top: 0, behavior: "instant" })
+    setPlainEntry(targetMode === "plain" && !isMobile &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "tour" : "none")
     setViewMode(targetMode)
     try {
       localStorage.setItem("portfolio-view-mode", targetMode)
     } catch {}
-  }, [viewMode])
+  }, [isMobile, viewMode])
+
+  const handleSwitchMode = useCallback((targetMode: "desktop" | "plain") => {
+    if (targetMode === viewMode || desktopWipe) return
+    const canAnimate = !isMobile && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (targetMode === "desktop" && canAnimate) {
+      setDesktopWipe("cover")
+      return
+    }
+    switchMode(targetMode)
+  }, [desktopWipe, isMobile, switchMode, viewMode])
 
   if (isMobile === null) return null
 
@@ -163,13 +183,13 @@ export default function Desktop() {
       </AnimatePresence>
 
       {viewMode === "plain" ? (
-        <PlainPortfolio onSwitchMode={handleSwitchMode} />
+        <PlainPortfolio onSwitchMode={handleSwitchMode} entry={plainEntry} switchingMode={!!desktopWipe} />
       ) : isMobile ? (
         <MobileLayout onSwitchMode={handleSwitchMode} />
       ) : (
         <div
           ref={desktopRef}
-          inert={showBlueprint}
+          inert={showBlueprint || !!desktopWipe}
           className="fixed inset-0 overflow-hidden desktop-bg"
           onContextMenu={(e) => {
             if ((e.target as Element).closest("[data-mac-window]")) return
@@ -206,7 +226,7 @@ export default function Desktop() {
                 title={win.title}
                 isOpen={startup !== "legacy" && openWindows.includes(win.id)}
                 isFocused={focusedWindow === win.id}
-                deferEntrance={showBlueprint}
+                deferEntrance={showBlueprint || !!desktopWipe}
                 isMinimized={minimizedWindows.includes(win.id)}
                 onClose={() => closeWindow(win.id)}
                 onMinimize={() => minimizeWindow(win.id)}
@@ -350,6 +370,21 @@ export default function Desktop() {
       )}
 
       {showBlueprint && <DesktopBlueprint desktopRef={desktopRef} onComplete={finishBlueprint} />}
+      {desktopWipe && (
+        <div
+          className={styles.wipe}
+          data-desktop-wipe={desktopWipe}
+          aria-hidden="true"
+          onAnimationEnd={() => {
+            if (desktopWipe === "cover") {
+              switchMode("desktop")
+              setDesktopWipe("reveal")
+            } else {
+              setDesktopWipe(null)
+            }
+          }}
+        />
+      )}
     </>
   )
 }

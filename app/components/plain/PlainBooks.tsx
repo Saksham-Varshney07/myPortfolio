@@ -8,7 +8,7 @@ export default function PlainBooks() {
       {books.map((book) => (
         <li key={book.title} className={styles.book}>
           <a href={book.href} target="_blank" rel="noreferrer" className={styles.link}>
-            <div className={styles.volume} aria-hidden="true">
+            <div className={styles.volume} aria-hidden="true" data-tour-box>
               <div className={styles.pages} />
               <div className={styles.cover}>
                 <Image

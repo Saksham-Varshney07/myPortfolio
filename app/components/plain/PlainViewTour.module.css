@@ -1,0 +1,55 @@
+.tour {
+  --canvas: #fafbfc;
+  --stroke: #5a84ad;
+  --guide: #7e97b1;
+  --measure: #3e6486;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.tour[data-plain-tour="drawing"] {
+  background: var(--canvas);
+}
+
+.wireframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  background: var(--canvas);
+}
+
+.tour[data-plain-tour="reveal"] .wireframe {
+  mask-image: linear-gradient(
+    to bottom,
+    black var(--reveal-edge, 100%),
+    transparent calc(var(--reveal-edge, 100%) + var(--reveal-feather, 0%))
+  );
+}
+
+.guides {
+  stroke: var(--guide);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  opacity: .4;
+}
+
+.skip {
+  pointer-events: auto;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  padding: 6px 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 4px;
+  background: var(--canvas);
+  color: var(--measure);
+  font: 500 12px var(--font-geist-mono), monospace;
+}
+
+.skip:not(:focus-visible) {
+  clip-path: inset(50%);
+}
