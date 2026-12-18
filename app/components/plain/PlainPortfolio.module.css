@@ -1,11 +1,11 @@
 .page {
   --plain-sans: "Instagram Sans", "Onest Variable", var(--font-geist-sans), sans-serif;
-  --paper: #fff;
+  --paper: color-mix(in srgb, #fff, #171717 var(--theme-mix, 0%));
   --ink: #171717;
   --secondary: #5e5e5e;
-  --line: #e3e3e3;
-  --soft: #f5f5f5;
-  --hover: #ededed;
+  --line: color-mix(in srgb, #e3e3e3, #383838 var(--theme-mix, 0%));
+  --soft: color-mix(in srgb, #f5f5f5, #222 var(--theme-mix, 0%));
+  --hover: color-mix(in srgb, #ededed, #303030 var(--theme-mix, 0%));
   --heatmap-empty: var(--hover);
   --text-muted: var(--secondary);
   --measure: 872px;
@@ -18,12 +18,8 @@
 }
 
 .page[data-plain-theme="dark"] {
-  --paper: #171717;
   --ink: #f6f6f6;
   --secondary: #b3b3b3;
-  --line: #383838;
-  --soft: #222;
-  --hover: #303030;
   color-scheme: dark;
 }
 
@@ -32,9 +28,6 @@
     scroll-behavior: smooth;
   }
 
-  .page[data-theme-rising] {
-    transition: background-color 160ms ease-out, color 160ms ease-out;
-  }
 }
 
 .page[data-custom-cursor] {
@@ -129,6 +122,12 @@
 }
 
 .controls {
+  gap: 6px;
+}
+
+.profileControls {
+  display: grid;
+  justify-items: center;
   gap: 6px;
 }
 

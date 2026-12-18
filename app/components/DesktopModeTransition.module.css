@@ -11,11 +11,11 @@
   will-change: mask-position;
 }
 
-.wipe[data-desktop-wipe="cover"] {
+.wipe[data-mode-wipe="cover"] {
   animation: cover 340ms cubic-bezier(.45, 0, .3, 1) both;
 }
 
-.wipe[data-desktop-wipe="reveal"] {
+.wipe[data-mode-wipe="reveal"] {
   animation: reveal 450ms cubic-bezier(.48, 0, .25, 1) both;
 }
 
@@ -60,7 +60,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wipe[data-desktop-wipe] {
+  .wipe[data-mode-wipe] {
     animation-duration: 1ms;
   }
 

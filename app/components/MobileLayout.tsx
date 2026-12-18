@@ -22,8 +22,10 @@ const NAV = [
 
 export default function MobileLayout({
   onSwitchMode,
+  switchingMode = false,
 }: {
   onSwitchMode?: (mode: "desktop" | "plain") => void
+  switchingMode?: boolean
 }) {
   const [time, setTime] = useState("")
   const [activeId, setActiveId] = useState("about")
@@ -77,6 +79,7 @@ export default function MobileLayout({
     <div 
       className="desktop-bg" 
       data-mobile-theme={isLightMode ? "light" : undefined}
+      inert={switchingMode}
       style={{ 
         minHeight: "100dvh", 
         color: "var(--foreground)", 

@@ -19,9 +19,10 @@ interface Scene {
 const scrollTo = (top: number) => window.scrollTo({ top, behavior: "instant" })
 const easeScroll = (progress: number) => (1 - Math.cos(Math.PI * progress)) / 2
 
-export default function PlainViewTour({ phase, onPhaseChange }: {
+export default function PlainViewTour({ phase, onPhaseChange, onSeen }: {
   phase: "drawing" | "reveal"
   onPhaseChange: (phase: "drawing" | "reveal" | null) => void
+  onSeen: () => void
 }) {
   const [scene, setScene] = useState<Scene | null>(null)
   const sceneRef = useRef<Scene | null>(null)
@@ -91,6 +92,7 @@ export default function PlainViewTour({ phase, onPhaseChange }: {
         overlay.current?.style.setProperty("--reveal-feather", `${feather}%`)
         scrollTo(layout.distance * remaining)
         if (progress === 1) {
+          onSeen()
           onPhaseChange(null)
           return
         }
@@ -98,12 +100,13 @@ export default function PlainViewTour({ phase, onPhaseChange }: {
       frame = requestAnimationFrame(advance)
     })
     return () => cancelAnimationFrame(frame)
-  }, [phase, onPhaseChange])
+  }, [phase, onPhaseChange, onSeen])
 
-  const skip = useCallback(() => {
+  const skip = useCallback((markSeen: boolean) => {
     scrollTo(0)
+    if (markSeen) onSeen()
     onPhaseChange(null)
-  }, [onPhaseChange])
+  }, [onPhaseChange, onSeen])
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)")
@@ -111,12 +114,12 @@ export default function PlainViewTour({ phase, onPhaseChange }: {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault()
-        skip()
+        skip(true)
       } else if (SCROLL_KEYS.includes(event.key) && !(event.target instanceof HTMLButtonElement)) {
         event.preventDefault()
       }
     }
-    const handlePreference = () => { if (motion.matches) skip() }
+    const handlePreference = () => { if (motion.matches) skip(false) }
     handlePreference()
     motion.addEventListener("change", handlePreference)
     window.addEventListener("keydown", handleKey)
@@ -166,7 +169,7 @@ export default function PlainViewTour({ phase, onPhaseChange }: {
           ))}
         </svg>
       )}
-      <button type="button" className={styles.skip} onClick={skip}>Skip intro</button>
+      <button type="button" className={styles.skip} onClick={() => skip(true)}>Skip intro</button>
     </div>
   )
 }

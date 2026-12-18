@@ -3,9 +3,10 @@
 import "@fontsource-variable/onest"
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import Image from "next/image"
+import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionStyle } from "framer-motion"
 import {
   ArrowUp, ArrowUpRight, BrainCircuit, BriefcaseBusiness, Check, Clapperboard, Copy, Eye,
-  Github, Linkedin, Lock, Mail, Monitor, Moon, Paperclip, ScanEye, Sun,
+  Github, Linkedin, Lock, Mail, Monitor, Paperclip, ScanEye,
 } from "lucide-react"
 import { SiLeetcode, SiX } from "react-icons/si"
 import { education, experience, type ExperienceItem, type RedactedOfferMeta } from "@/config/experience"
@@ -18,7 +19,7 @@ import transitionStyles from "../DesktopModeTransition.module.css"
 import PlainBooks from "./PlainBooks"
 import PlainSearch from "./PlainSearch"
 import PlainSkills from "./PlainSkills"
-import ThemeRise, { THEME_RISE_DURATION, type PlainTheme } from "./ThemeRise"
+import { PendantLamp, ThemeSlider } from "./PlainThemeLighting"
 import PlainViewEffects from "./PlainViewEffects"
 import PlainViewTour from "./PlainViewTour"
 import styles from "./PlainPortfolio.module.css"
@@ -94,21 +95,32 @@ function OfferStatus({ offer }: { offer: RedactedOfferMeta }) {
   )
 }
 
-export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
+export default function PlainPortfolio({ onSwitchMode, entry, switchingMode, onTourSeen }: {
   onSwitchMode: (mode: "desktop" | "plain") => void
   entry: "none" | "tour" | "startup"
   switchingMode: boolean
+  onTourSeen: () => void
 }) {
   const [tourPhase, setTourPhase] = useState<"drawing" | "reveal" | null>(entry === "tour" ? "drawing" : null)
   const [showStartupBlur, setShowStartupBlur] = useState(entry === "startup")
   const [isDark, setIsDark] = useState(false)
-  const [risingTheme, setRisingTheme] = useState<PlainTheme | null>(null)
+  const [darkPalette, setDarkPalette] = useState(false)
+  const themeProgress = useMotionValue(0)
+  const themeMix = useTransform(themeProgress, (value) => `${Math.min(1, Math.max(0, value)) * 100}%`)
+  const paletteRef = useRef(false)
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle")
   const [selectedExperience, setSelectedExperience] = useState<ExperienceItem | null>(null)
   const [experienceClosing, setExperienceClosing] = useState(false)
   const experienceDialog = useRef<HTMLDialogElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
   const visits = useVisitorCount()
+
+  useMotionValueEvent(themeProgress, "change", (value) => {
+    const dark = value > .59
+    if (paletteRef.current === dark) return
+    paletteRef.current = dark
+    setDarkPalette(dark)
+  })
 
   useLayoutEffect(() => {
     if (entry === "tour") return
@@ -142,26 +154,6 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
     return () => { active = false }
   }, [experienceClosing])
 
-  useEffect(() => {
-    if (!risingTheme) return
-
-    const switchTheme = window.setTimeout(() => setIsDark(risingTheme === "dark"), THEME_RISE_DURATION / 2)
-    const finish = window.setTimeout(() => setRisingTheme(null), THEME_RISE_DURATION)
-    return () => {
-      window.clearTimeout(switchTheme)
-      window.clearTimeout(finish)
-    }
-  }, [risingTheme])
-
-  function toggleTheme() {
-    if (risingTheme) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIsDark(!isDark)
-      return
-    }
-    setRisingTheme(isDark ? "light" : "dark")
-  }
-
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(contact.email)
@@ -172,15 +164,14 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
   }
 
   return (
-    <div
+    <motion.div
       ref={pageRef}
       className={styles.page}
       inert={switchingMode}
-      style={tourPhase ? { position: "relative" } : undefined}
-      data-plain-theme={isDark ? "dark" : "light"}
-      data-theme-rising={risingTheme ?? undefined}
+      style={{ "--theme-mix": themeMix, position: tourPhase ? "relative" : undefined } as MotionStyle}
+      data-plain-theme={darkPalette ? "dark" : "light"}
     >
-      {tourPhase ? <PlainViewTour phase={tourPhase} onPhaseChange={setTourPhase} /> :
+      {tourPhase ? <PlainViewTour phase={tourPhase} onPhaseChange={setTourPhase} onSeen={onTourSeen} /> :
         <PlainViewEffects pageRef={pageRef} />}
       {showStartupBlur && (
         <div
@@ -190,7 +181,7 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
           onAnimationEnd={() => setShowStartupBlur(false)}
         />
       )}
-      {risingTheme && <ThemeRise theme={risingTheme} />}
+      {isDark && <PendantLamp progress={themeProgress} />}
       <dialog
         ref={experienceDialog}
         className={styles.experienceDialog}
@@ -254,27 +245,20 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
               </p>
             </div>
             <div className={styles.profileTools}>
-              <div className={styles.controls}>
-                <PlainSearch />
-                <button
-                  type="button"
-                  className={styles.iconButton}
-                  aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-                  title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-                  aria-disabled={risingTheme !== null}
-                  onClick={toggleTheme}
-                >
-                  {isDark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
-                </button>
-                <button
-                  type="button"
-                  className={styles.iconButton}
-                  aria-label="Return to desktop view"
-                  title="Return to desktop view"
-                  onClick={() => onSwitchMode("desktop")}
-                >
-                  <Monitor size={17} aria-hidden="true" />
-                </button>
+              <div className={styles.profileControls}>
+                <div className={styles.controls}>
+                  <PlainSearch />
+                  <button
+                    type="button"
+                    className={styles.iconButton}
+                    aria-label="Return to desktop view"
+                    title="Return to desktop view"
+                    onClick={() => onSwitchMode("desktop")}
+                  >
+                    <Monitor size={17} aria-hidden="true" />
+                  </button>
+                </div>
+                <ThemeSlider isDark={isDark} progress={themeProgress} onChange={setIsDark} />
               </div>
               {visits !== null && (
                 <span className={styles.visits}>
@@ -423,6 +407,6 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
           <a className={styles.textLink} href="#about">Back to top <ArrowUp size={14} aria-hidden="true" /></a>
         </footer>
       </main>
-    </div>
+    </motion.div>
   )
 }
