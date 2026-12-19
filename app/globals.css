@@ -38,6 +38,7 @@
 
 :root {
   --font-app: 'Minecraft', monospace, sans-serif;
+  --view-switch-gradient: linear-gradient(180deg, #fff58a 20%, #ffe126 62%, #ffa30e 74%, #ff582e 90%);
 
   /* RetroUI Canvas & Text - Default White Retro Theme */
   --background: #e8e8e8;
@@ -353,6 +354,11 @@ body::after {
 
 .retroui-dock-button:hover {
   filter: brightness(1.15);
+}
+
+.retroui-dock-button[data-view-switch] {
+  background: linear-gradient(180deg, #fff4a0, #ffdc74 48%, #ffad6c) border-box no-repeat;
+  color: #39210e;
 }
 
 .retroui-dock-button:active {

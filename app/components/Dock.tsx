@@ -42,6 +42,7 @@ function DockIcon({
   const ref = useRef<HTMLButtonElement>(null)
   const centerXRef = useRef<number>(0)
   const [hovered, setHovered] = useState(false)
+  const isPlainView = item.id === "plain-view"
 
   useEffect(() => {
     const measure = () => {
@@ -93,11 +94,12 @@ function DockIcon({
         type="button"
         aria-label={item.label}
         aria-pressed={item.kind === "window" ? isOpen : undefined}
+        data-view-switch={isPlainView ? "" : undefined}
         style={{
           width: size,
           height: size,
         }}
-        animate={{
+        animate={isPlainView ? undefined : {
           background: isOpen ? "var(--accent-subtle)" : hovered ? "var(--item-separator)" : "var(--bg-card)",
           color: "var(--text-primary)",
         }}

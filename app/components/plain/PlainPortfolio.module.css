@@ -158,32 +158,19 @@
 }
 
 .profileTools > .desktopButton {
-  position: relative;
-  border-color: #829fca;
-  background: linear-gradient(150deg, #fffe, transparent 65%), #e4efff;
-  color: #1b365b;
-  box-shadow: var(--glass-edge), 0 2px 8px #427ac52e;
+  border-color: #d78126;
+  background:
+    radial-gradient(ellipse 76% 96% at 50% -52%, #fffbd9b3 95%, transparent 100%),
+    radial-gradient(ellipse 80% 45% at 50% 121%, #ffd5b599, transparent 100%),
+    var(--view-switch-gradient);
+  color: #39210e;
+  box-shadow: inset 0 1px 2px #fff9, inset 0 -2px 4px #9c341f33, 0 2px 7px #b64f2936;
   font-weight: 650;
 }
 
-.desktopButton::after {
-  position: absolute;
-  inset: -3px;
-  border: 1px solid #528ce291;
-  border-radius: inherit;
-  pointer-events: none;
-  content: "";
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .desktopButton::after {
-    animation: desktopOutline 1.65s ease-out 3 both;
-  }
-}
-
-@keyframes desktopOutline {
-  0%, 100% { box-shadow: 0 0 0 0 #528ce200; }
-  38% { box-shadow: 0 0 0 4px #528ce23d; }
+.profileTools > .desktopButton:hover {
+  border-color: #a85b20;
+  filter: brightness(1.05);
 }
 
 :global(html):has(.searchDialog[open], .experienceDialog[open]) {
