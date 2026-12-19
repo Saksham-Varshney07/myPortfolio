@@ -6,10 +6,12 @@ import './globals.css'
 import { Analytics } from "@vercel/analytics/react"
 import { siteConfig } from '@/config/siteConfig'
 
+const portfolioTitle = `${siteConfig.personal.fullName} - Portfolio`
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
   title: {
-    default: siteConfig.seo.title,
+    default: portfolioTitle,
     template: `%s | ${siteConfig.personal.fullName}`,
   },
   description: siteConfig.seo.description,
@@ -28,7 +30,7 @@ export const metadata: Metadata = {
     url: siteConfig.siteUrl,
     title: siteConfig.seo.title,
     description: siteConfig.seo.description,
-    siteName: `${siteConfig.personal.fullName} - Portfolio`,
+    siteName: portfolioTitle,
     images: [
       {
         url: "/opengraph-image",
