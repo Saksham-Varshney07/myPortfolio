@@ -463,7 +463,7 @@
   letter-spacing: -0.03em;
 }
 
-.visits, .date {
+.visits {
   color: var(--secondary);
   font-family: var(--font-geist-mono), monospace;
   font-size: 12px;
@@ -637,7 +637,7 @@
   letter-spacing: -0.025em;
 }
 
-.projectCard p, .summary, .educationRow p, .contactIntro {
+.projectCard p, .summary, .contactIntro {
   color: var(--secondary);
   font-size: 14px;
   line-height: 1.65;
@@ -962,10 +962,6 @@
   }
 }
 
-.date {
-  padding-top: 4px;
-}
-
 .offerStatus {
   grid-column: 1 / -1;
   margin-left: calc(var(--experience-icon-size) + var(--experience-identity-gap));
@@ -988,20 +984,12 @@
   margin-block: 7px 10px;
 }
 
-.educationRow, .footer {
+.footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-}
-
-.educationRow {
-  align-items: flex-start;
-}
-
-.educationRow .date {
-  font-size: 12px;
 }
 
 .contactActions {

@@ -9,7 +9,7 @@ import {
   Github, Linkedin, Lock, Mail, Monitor, Paperclip, ScanEye,
 } from "lucide-react"
 import { SiLeetcode, SiX } from "react-icons/si"
-import { education, experience, type ExperienceItem, type RedactedOfferMeta } from "@/config/experience"
+import { experience, type ExperienceItem, type RedactedOfferMeta } from "@/config/experience"
 import { projects } from "@/config/projects"
 import { siteConfig } from "@/config/siteConfig"
 import { formatRevealingLabel, useRevealCountdown } from "@/lib/countdown"
@@ -405,16 +405,6 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
 
         <Section id="skills" title="Skills & Technologies">
           <PlainSkills />
-        </Section>
-
-        <Section id="education" title="Education">
-          <div className={styles.educationRow} data-tour-box>
-            <div>
-              <h3>{education.school}</h3>
-              <p>{education.degree}</p>
-            </div>
-            <p className={styles.date}>{education.period}</p>
-          </div>
         </Section>
 
         <Section id="reading-list" title="Reading List">

@@ -60,7 +60,7 @@ export default function MenuBar({
             border: "1.5px solid var(--text-primary)",
             color: "var(--text-primary)",
           }}
-          title="Total Visitors across the world"
+          title="Total Visitors"
         >
           <span className="relative flex h-1.5 w-1.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
