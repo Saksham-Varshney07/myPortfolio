@@ -1,7 +1,7 @@
 "use client"
 
 import "@fontsource-variable/onest"
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react"
 import Image from "next/image"
 import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionStyle } from "framer-motion"
 import {
@@ -32,6 +32,9 @@ const experienceGroups = [
   { label: "Upcoming roles", items: experience.filter((item) => item.redacted) },
   { label: "Past roles", items: experience.filter((item) => !item.redacted) },
 ]
+
+const classifiedReels = ["QKZXVN", "WTRJPF", "EDHCMY", "VUGSBX", "NRKZTL", "JXFWQP", "CSYHVE", "PMZRNK", "GTVXJB", "LKQDWF", "BYHSUC", "ZXNTRM"]
+const companyTbaLabel = "Company TBA"
 
 const experienceIcons = new Map([
   ["SkipQ", ScanEye],
@@ -109,6 +112,7 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
   const paletteRef = useRef(false)
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle")
   const [selectedExperience, setSelectedExperience] = useState<ExperienceItem | null>(null)
+  const [dismissedExperienceHover, setDismissedExperienceHover] = useState<ExperienceItem | null>(null)
   const [experienceClosing, setExperienceClosing] = useState(false)
   const experienceDialog = useRef<HTMLDialogElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
@@ -309,12 +313,57 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
                         key={item.redacted?.id ?? item.company}
                         className={styles.experienceRow}
                         data-classified={item.redacted ? "" : undefined}
+                        data-hover-dismissed={dismissedExperienceHover === item ? "" : undefined}
                         data-tour-box
                       >
                         <div className={styles.experienceIdentity}>
                           <span className={styles.experienceIcon}><Icon size={22} aria-hidden="true" /></span>
                           <div>
-                            <h4>{item.redacted ? "Confidential company" : item.company}</h4>
+                            <h4 aria-label={item.redacted ? companyTbaLabel : item.company}>
+                              <button
+                                type="button"
+                                className={styles.experienceTrigger}
+                                aria-haspopup="dialog"
+                                aria-label={item.redacted
+                                  ? "Inspect classified offer for " + item.role
+                                  : "Read more about " + item.role + " at " + item.company}
+                                onPointerMove={!selectedExperience && dismissedExperienceHover === item
+                                  ? () => setDismissedExperienceHover(null)
+                                  : undefined}
+                                onClick={() => {
+                                  setDismissedExperienceHover(item)
+                                  setSelectedExperience(item)
+                                }}
+                              >
+                                {item.redacted ? (
+                                  <span className={styles.classifiedName} aria-hidden="true">
+                                    <span className={styles.classifiedStream}>
+                                      {classifiedReels.map((letters, index) => (
+                                        <span key={letters} className={styles.classifiedReel} style={{ "--reel-delay": `${-index * 73}ms` } as CSSProperties}>
+                                          <span>{[...letters, letters[0]].join("\n")}</span>
+                                        </span>
+                                      ))}
+                                    </span>
+                                    <span className={styles.classifiedReveal}>
+                                      {companyTbaLabel.split(" ").map((word, wordIndex) => (
+                                        <span key={word}>
+                                          {wordIndex > 0 && " "}
+                                          <span className={styles.classifiedRevealWord}>
+                                            {Array.from(word, (letter, index) => (
+                                              <span key={index} style={{ "--letter-index": companyTbaLabel.indexOf(word) + index } as CSSProperties}>{letter}</span>
+                                            ))}
+                                          </span>
+                                        </span>
+                                      ))}
+                                    </span>
+                                  </span>
+                                ) : item.company}
+                                <ArrowUpRight className={styles.experienceArrow} size={15} aria-hidden="true" />
+                                <span className={styles.experienceHint} aria-hidden="true">
+                                  {item.redacted ? "Inspect offer" : "Click to read more"}
+                                </span>
+                              </button>
+                            </h4>
                             <p className={styles.experienceRole}>{item.role}</p>
                           </div>
                         </div>
@@ -323,20 +372,6 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
                           {item.redacted && <p className={styles.experienceLocation}>{item.redacted.location}</p>}
                         </div>
                         {item.redacted && <OfferStatus offer={item.redacted} />}
-                        <button
-                          type="button"
-                          className={styles.experienceTrigger}
-                          aria-haspopup="dialog"
-                          aria-label={item.redacted
-                            ? "Inspect classified offer for " + item.role
-                            : "Read more about " + item.role + " at " + item.company}
-                          onClick={() => setSelectedExperience(item)}
-                        >
-                          <ArrowUpRight className={styles.experienceArrow} size={15} aria-hidden="true" />
-                          <span className={styles.experienceHint} aria-hidden="true">
-                            {item.redacted ? "Inspect offer" : "Click to read more"}
-                          </span>
-                        </button>
                       </li>
                     )
                   })}
