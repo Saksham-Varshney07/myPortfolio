@@ -1,8 +1,9 @@
-import { BrainCircuit, Code2, Database, type LucideIcon } from "lucide-react"
+import { BrainCircuit, Code2, Database, Network, ScanEye, type LucideIcon } from "lucide-react"
 import type { IconType } from "react-icons"
 import {
-  SiC, SiCplusplus, SiCss, SiExpress, SiFirebase, SiGit, SiHtml5, SiJavascript, SiMongodb,
-  SiMysql, SiNodedotjs, SiNumpy, SiPandas, SiPostgresql, SiPython, SiPytorch, SiReact,
+  SiC, SiCplusplus, SiCss, SiExpress, SiFirebase, SiFlask, SiGit, SiGooglechrome, SiHtml5,
+  SiJavascript, SiMongodb, SiMysql, SiNodedotjs, SiNumpy, SiOpencv, SiPandas,
+  SiPostgresql, SiPython, SiPytorch, SiReact, SiTypescript,
 } from "react-icons/si"
 import { skills } from "@/config/skills"
 import styles from "./PlainPortfolio.module.css"
@@ -27,11 +28,18 @@ const skillIcons: Partial<Record<string, IconType | LucideIcon>> = {
   Pandas: SiPandas,
   NumPy: SiNumpy,
   "Machine Learning": BrainCircuit,
+  "Deep Learning": Network,
+  TypeScript: SiTypescript,
+  Flask: SiFlask,
+  OpenCV: SiOpencv,
+  YOLOv8: ScanEye,
+  "Chrome Extension API": SiGooglechrome,
 }
 
-const portfolioSkills = [...new Set(
-  Object.entries(skills).filter(([category]) => category !== "Others").flatMap(([, items]) => items)
-)]
+const portfolioSkills = [...new Set([
+  ...Object.entries(skills).filter(([category]) => category !== "Others").flatMap(([, items]) => items),
+  "Deep Learning", "TypeScript", "Flask", "OpenCV", "YOLOv8", "Chrome Extension API",
+])]
 export default function PlainSkills() {
   return (
     <ul className={styles.skillBadges} aria-label="Skills and technologies">

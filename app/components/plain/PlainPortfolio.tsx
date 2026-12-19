@@ -254,12 +254,13 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
               <PlainSearch />
               <button
                 type="button"
-                className={styles.iconButton}
-                aria-label="Return to desktop view"
-                title="Return to desktop view"
+                className={styles.iconButton + " " + styles.desktopButton}
+                aria-label="Switch to desktop mode"
+                title="Switch to desktop mode"
                 onClick={() => onSwitchMode("desktop")}
               >
                 <Monitor size={17} aria-hidden="true" />
+                Desktop
               </button>
               {visits !== null && (
                 <span className={styles.visits}>
