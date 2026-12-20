@@ -275,8 +275,14 @@ export default function PlainPortfolio({ onSwitchMode, entry, switchingMode }: {
               <p>I build full-stack web apps and real-time computer vision systems. I also evaluate language models and use human feedback to help align their behavior (RLHF).</p>
               <p>Outside of tech, I play football, read, solve puzzles, and explore visual effects.</p>
             </div>
-            <ul className={styles.introLinks} aria-label="Contact, resume, and social links" data-lenis-prevent-horizontal>
-              <li><a href={"mailto:" + contact.email} className={styles.button}><Mail size={15} aria-hidden="true" /> Send an email</a></li>
+            <ul className={styles.introLinks} aria-label="Contact, resume, and social links">
+              <li>
+                <a href={"mailto:" + contact.email} className={styles.button} aria-label="Send an email">
+                  <Mail size={15} aria-hidden="true" />
+                  <span className={styles.emailLabel}>Send an email</span>
+                  <span className={styles.emailShortLabel}>Email</span>
+                </a>
+              </li>
               {profiles.map(({ name, href, icon: Icon }) => (
                 <li key={name}>
                   <a className={styles.button} href={href} target="_blank" rel="noreferrer">

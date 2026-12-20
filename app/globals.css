@@ -39,6 +39,7 @@
 :root {
   --font-app: 'Minecraft', monospace, sans-serif;
   --view-switch-gradient: linear-gradient(180deg, #fff58a 20%, #ffe126 62%, #ffa30e 74%, #ff582e 90%);
+  --retro-view-switch-gradient: linear-gradient(180deg, #fff4a0, #ffdc74 48%, #ffad6c);
 
   /* RetroUI Canvas & Text - Default White Retro Theme */
   --background: #e8e8e8;
@@ -156,18 +157,6 @@
   --border-card: #ffffff;
   --status-border-color: #ffffff;
   --status-border-track: rgba(255, 255, 255, 0.15);
-}
-
-[data-mobile-theme="light"] {
-  --background: #f7f7f7;
-  --foreground: #111111;
-  --text-primary: rgba(0, 0, 0, 0.9);
-  --text-secondary: rgba(0, 0, 0, 0.7);
-  --text-muted: rgba(0, 0, 0, 0.5);
-  --text-faint: rgba(0, 0, 0, 0.2);
-  --separator: rgba(0, 0, 0, 0.1);
-  --bg-base: #ffffff;
-  --indicator-color: #22c55e;
 }
 
 
@@ -357,7 +346,7 @@ body::after {
 }
 
 .retroui-dock-button[data-view-switch] {
-  background: linear-gradient(180deg, #fff4a0, #ffdc74 48%, #ffad6c) border-box no-repeat;
+  background: var(--retro-view-switch-gradient) border-box no-repeat;
   color: #39210e;
 }
 

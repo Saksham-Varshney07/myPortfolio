@@ -545,17 +545,17 @@
 
 .introLinks {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-inline: -5px;
   padding: 5px;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
 }
 
 .introLinks li {
   flex: none;
 }
+
+.emailShortLabel { display: none; }
 
 .resumeLink {
   padding: 5px 9px 5px 5px;
@@ -569,6 +569,36 @@
   border: 1px solid var(--glass-rim);
   border-radius: 50%;
   background: var(--glass-face);
+}
+
+@media (width <= 540px) {
+  .introLinks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .introLinks .button {
+    width: 100%;
+    gap: 4px;
+    min-height: 40px;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+
+  .emailLabel { display: none; }
+  .emailShortLabel { display: inline; }
+
+  .resumeLinkIcon {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    background: none;
+  }
+
+  .resumeLink > svg { width: 11px; }
 }
 
 .section {
