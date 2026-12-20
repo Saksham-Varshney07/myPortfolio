@@ -91,6 +91,7 @@ function DockIcon({
 
       <motion.button
         ref={ref}
+        id={item.kind === "window" ? "desktop-dock-" + item.id : undefined}
         type="button"
         aria-label={item.label}
         aria-pressed={item.kind === "window" ? isOpen : undefined}

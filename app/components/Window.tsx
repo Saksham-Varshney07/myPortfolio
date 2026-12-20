@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Minus, Square, X } from "lucide-react"
 import { playClickSound } from "@/lib/sound"
+import { animateWindowClose } from "@/lib/animateWindowClose"
 
 interface WindowProps {
   windowId?: string
@@ -55,6 +56,7 @@ export default function Window({
     height,
   })
   const [isMaximized, setIsMaximized] = useState(false)
+  const [genieClosing, setGenieClosing] = useState(false)
   const preMaximizeState = useRef<{ x: number; y: number; width: number; height: number } | null>(null)
   const isHydrated = useRef(false)
 
@@ -72,7 +74,10 @@ export default function Window({
   useEffect(() => {
     if (!isOpen || !isFocused) return
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
+      if (e.key === "Escape") {
+        setGenieClosing(false)
+        onClose()
+      }
     }
     window.addEventListener("keydown", handler)
     return () => window.removeEventListener("keydown", handler)
@@ -224,7 +229,7 @@ export default function Window({
   }
 
   return (
-    <AnimatePresence initial={!deferEntrance}>
+    <AnimatePresence initial={!deferEntrance} custom={genieClosing}>
       {isOpen && (
         <motion.div
           ref={dialogRef}
@@ -257,10 +262,11 @@ export default function Window({
             opacity: isMinimized ? 0 : 1,
             y: isMinimized ? 14 : 0,
           }}
-          exit={{
-            scale: 0.92,
-            opacity: 0,
-            y: 14,
+          exit="close"
+          variants={{
+            close: (withGenie: boolean) => withGenie
+              ? { opacity: 0, transition: { duration: 0 } }
+              : { scale: 0.92, opacity: 0, y: 14 },
           }}
           transition={{
             type: "spring",
@@ -391,7 +397,15 @@ export default function Window({
                   style={{ color: "inherit" }}
                   onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#E81123"; e.currentTarget.style.color = "#ffffff"; }}
                   onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; e.currentTarget.style.color = "inherit"; }}
-                  onClick={(e) => { e.stopPropagation(); playClickSound(); onClose() }}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    playClickSound()
+                    const windowFace = dialogRef.current?.querySelector<HTMLElement>("[data-mac-window]")
+                    const dockButton = windowId ? document.getElementById("desktop-dock-" + windowId) : null
+                    setGenieClosing(!!windowFace && animateWindowClose(windowFace, dockButton))
+                    dockButton?.focus({ preventScroll: true })
+                    onClose()
+                  }}
                   onPointerDown={(e) => e.stopPropagation()}
                   title="Close"
                 >

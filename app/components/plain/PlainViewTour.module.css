@@ -50,6 +50,15 @@
   font: 500 12px var(--font-geist-mono), monospace;
 }
 
-.skip:not(:focus-visible) {
-  clip-path: inset(50%);
+@media (width >= 768px) {
+  .skip:not(:focus-visible) {
+    clip-path: inset(50%);
+  }
+}
+
+@media (width < 768px) {
+  .skip {
+    min-height: 44px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
 }

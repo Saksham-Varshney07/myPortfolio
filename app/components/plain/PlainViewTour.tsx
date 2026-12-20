@@ -13,6 +13,7 @@ interface Scene {
   height: number
   distance: number
   scrollDuration: number
+  revealDuration: number
   boxes: { x: number; y: number; width: number; height: number; delay: number }[]
 }
 
@@ -31,10 +32,12 @@ export default function PlainViewTour({ phase, onPhaseChange }: {
     const page = overlay.current?.parentElement
     if (!page) return
     const targets = Array.from(page.querySelectorAll("[data-tour-box]"))
+    const mobile = window.matchMedia("(max-width: 767px)")
     const measure = () => {
       const pageBounds = page.getBoundingClientRect()
       const distance = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
-      const scrollDuration = Math.min(5400, Math.max(3000, distance * 1.32))
+      const scrollDuration = mobile.matches ? 2450 : Math.min(5400, Math.max(3000, distance * 1.32))
+      const revealDuration = mobile.matches ? 1850 : Math.min(3600, Math.max(2450, distance * .9))
       const boxes = targets.map((element, index) => {
         const { left, top, width, height } = element.getBoundingClientRect()
         const x = left - pageBounds.left
@@ -45,7 +48,7 @@ export default function PlainViewTour({ phase, onPhaseChange }: {
         const delay = progress ? LEAD_IN + arrivesAt * scrollDuration - 200 : 160 + index * 68
         return { x, y, width, height, delay }
       })
-      const next = { width: pageBounds.width, height: pageBounds.height, distance, scrollDuration, boxes }
+      const next = { width: pageBounds.width, height: pageBounds.height, distance, scrollDuration, revealDuration, boxes }
       sceneRef.current = next
       setScene(next)
     }
@@ -81,8 +84,7 @@ export default function PlainViewTour({ phase, onPhaseChange }: {
           return
         }
       } else {
-        const duration = Math.min(3600, Math.max(2450, layout.distance * .9))
-        const progress = Math.min(1, elapsed / duration)
+        const progress = Math.min(1, elapsed / layout.revealDuration)
         const remaining = 1 - easeScroll(progress)
         const feather = 12 * window.innerHeight / layout.height
         // The same easing drives both the scroll position and the reveal edge.
@@ -106,7 +108,7 @@ export default function PlainViewTour({ phase, onPhaseChange }: {
   }, [onPhaseChange])
 
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)")
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
     const preventScroll = (event: Event) => event.preventDefault()
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {

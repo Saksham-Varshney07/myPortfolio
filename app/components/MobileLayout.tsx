@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
 import Image from "next/image"
 import { ArrowUpRight, Braces, Download, Eye, FileText, Github, Linkedin, Lock, Mail, MapPin, Maximize2, Minus, Moon, Play, Sun, X } from "lucide-react"
 import { SiLeetcode, SiX } from "react-icons/si"
@@ -9,6 +9,7 @@ import { projects } from "@/config/projects"
 import { siteConfig } from "@/config/siteConfig"
 import { windows, type WindowId } from "@/config/windows"
 import { formatRevealingLabel, useRevealCountdown } from "@/lib/countdown"
+import { animateWindowClose } from "@/lib/animateWindowClose"
 import { useVisitorCount } from "@/lib/useVisitorCount"
 import { ExperienceDetails } from "./modals/ExperienceModal"
 import styles from "./MobileLayout.module.css"
@@ -193,9 +194,11 @@ const mobileSections = {
 type WindowState = "open" | "minimized" | "closed"
 
 export default function MobileLayout({
+  desktopRef,
   onSwitchMode,
   switchingMode = false,
 }: {
+  desktopRef: RefObject<HTMLDivElement | null>
   onSwitchMode?: (mode: "desktop" | "plain") => void
   switchingMode?: boolean
 }) {
@@ -237,14 +240,14 @@ export default function MobileLayout({
   }
 
   return (
-    <div className={styles.desktop} data-theme={dark ? "dark" : "light"} inert={switchingMode}>
+    <div ref={desktopRef} className={styles.desktop} data-theme={dark ? "dark" : "light"} inert={switchingMode}>
       <main ref={workspace} className={styles.workspace} onScroll={(event) => syncDock(event.currentTarget)}>
         <div className={styles.tools}>
-          <button type="button" aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={() => setDark(!dark)}>
+          <button type="button" data-blueprint="theme-toggle" aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={() => setDark(!dark)}>
             {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
           </button>
           {onSwitchMode && (
-            <button type="button" className={styles.plainButton} onClick={() => onSwitchMode("plain")}>
+            <button type="button" data-blueprint="view-toggle" className={styles.plainButton} onClick={() => onSwitchMode("plain")}>
               <FileText size={15} aria-hidden="true" />Plain View
             </button>
           )}
@@ -256,7 +259,7 @@ export default function MobileLayout({
           const minimized = state === "minimized"
 
           return (
-            <section key={id} id={"mobile-window-" + id} data-mobile-window={id} aria-labelledby={"mobile-title-" + id} className={styles.window}>
+            <section key={id} id={"mobile-window-" + id} data-mobile-window={id} data-blueprint={id} aria-labelledby={"mobile-title-" + id} className={styles.window}>
               <header className={styles.titleBar}>
                 <div className={styles.title}>
                   <Icon size={16} aria-hidden="true" />
@@ -275,10 +278,13 @@ export default function MobileLayout({
                   <button
                     type="button"
                     aria-label={"Close " + title}
-                    onClick={() => {
+                    onClick={(event) => {
+                      const windowFace = event.currentTarget.closest("section")
+                      const dockButton = document.getElementById("mobile-dock-" + id)
+                      if (windowFace && workspace.current) animateWindowClose(windowFace, dockButton, workspace.current)
                       setWindowStates((current) => ({ ...current, [id]: "closed" }))
                       if (active === id) setActive(null)
-                      document.getElementById("mobile-dock-" + id)?.focus({ preventScroll: true })
+                      dockButton?.focus({ preventScroll: true })
                     }}
                   >
                     <X size={18} strokeWidth={2} aria-hidden="true" />
@@ -293,7 +299,7 @@ export default function MobileLayout({
         })}
       </main>
 
-      <nav aria-label="Mobile Desktop navigation" className={styles.dock}>
+      <nav aria-label="Mobile Desktop navigation" className={styles.dock} data-blueprint="dock">
         {windows.map(({ id, title, icon: Icon }) => (
           <button
             key={id}

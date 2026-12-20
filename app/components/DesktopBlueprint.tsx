@@ -4,8 +4,9 @@ import { useEffect, useId, useLayoutEffect, useState, type CSSProperties, type R
 import styles from "./DesktopBlueprint.module.css"
 
 const DURATION = 2680
-const TARGETS = ["menu", "dock", "reading", "status", "about", "themes", "calendar", "activity"] as const
-type Target = (typeof TARGETS)[number]
+const DESKTOP_TARGETS = ["menu", "dock", "reading", "status", "about", "themes", "calendar", "activity"] as const
+const MOBILE_TARGETS = ["theme-toggle", "view-toggle", "about", "experience", "dock"] as const
+type Target = (typeof DESKTOP_TARGETS)[number] | (typeof MOBILE_TARGETS)[number]
 
 interface Box {
   target: Target
@@ -21,28 +22,32 @@ interface Scene {
   boxes: Box[]
 }
 
-const drawDelay = (target: Target) => 260 + TARGETS.indexOf(target) * 112
-const revealDelay = (target: Target) => 1550 + TARGETS.indexOf(target) * 64
-
-export default function DesktopBlueprint({ desktopRef, onComplete }: {
+export default function DesktopBlueprint({ desktopRef, onComplete, mobile }: {
   desktopRef: RefObject<HTMLDivElement | null>
   onComplete: () => void
+  mobile: boolean
 }) {
   const id = useId()
   const [scene, setScene] = useState<Scene | null>(null)
+  const targetOrder: readonly Target[] = mobile ? MOBILE_TARGETS : DESKTOP_TARGETS
+  const drawDelay = (target: Target) => 260 + targetOrder.indexOf(target) * 112
+  const revealDelay = (target: Target) => 1550 + targetOrder.indexOf(target) * 64
 
   useLayoutEffect(() => {
     const desktop = desktopRef.current
     if (!desktop) return
 
-    const targets = TARGETS.flatMap((target) => {
+    const targets = targetOrder.flatMap((target) => {
       const element = desktop.querySelector(`[data-blueprint="${target}"]`)
       return element ? [{ target, element }] : []
     })
+    const workspace = mobile ? desktop.querySelector("main") : null
     function measure() {
+      const workspaceBottom = workspace?.getBoundingClientRect().bottom ?? window.innerHeight
       const boxes = targets.map(({ target, element }) => {
         const { x, y, width, height } = element.getBoundingClientRect()
-        return { target, x, y, width, height }
+        const visibleHeight = mobile && target !== "dock" ? Math.min(height, workspaceBottom - y) : height
+        return { target, x, y, width, height: visibleHeight }
       }).filter(({ y, height, width }) => width > 0 && height > 0 && y < window.innerHeight)
       setScene({ width: window.innerWidth, height: window.innerHeight, boxes })
     }
@@ -50,12 +55,13 @@ export default function DesktopBlueprint({ desktopRef, onComplete }: {
     measure()
     const observer = new ResizeObserver(measure)
     targets.forEach(({ element }) => observer.observe(element))
+    if (workspace) observer.observe(workspace)
     window.addEventListener("resize", measure)
     return () => {
       observer.disconnect()
       window.removeEventListener("resize", measure)
     }
-  }, [desktopRef])
+  }, [desktopRef, mobile, targetOrder])
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -78,12 +84,12 @@ export default function DesktopBlueprint({ desktopRef, onComplete }: {
     }
   }, [onComplete])
 
-  const reading = scene?.boxes.find((box) => box.target === "reading")
-  const status = scene?.boxes.find((box) => box.target === "status")
-  const menu = scene?.boxes.find((box) => box.target === "menu")
+  const leftGuide = scene?.boxes.find((box) => box.target === (mobile ? "about" : "reading"))
+  const rightGuide = mobile ? leftGuide : scene?.boxes.find((box) => box.target === "status")
+  const topGuide = scene?.boxes.find((box) => box.target === (mobile ? "dock" : "menu"))
 
   return (
-    <div className={styles.overlay}>
+    <div className={styles.overlay} data-mobile-blueprint={mobile || undefined}>
       {scene ? (
         <svg className={styles.scene} viewBox={`0 0 ${scene.width} ${scene.height}`} aria-hidden="true">
           <defs>
@@ -118,12 +124,12 @@ export default function DesktopBlueprint({ desktopRef, onComplete }: {
 
           <rect className={styles.canvas} width={scene.width} height={scene.height} mask={`url(#${id}-canvas)`} />
           <g className={styles.guides}>
-            {[reading?.x, scene.width / 2, status && status.x + status.width].map((x, index) =>
+            {[leftGuide?.x, scene.width / 2, rightGuide && rightGuide.x + rightGuide.width].map((x, index) =>
               x === undefined ? null : (
                 <line key={index} className={styles.verticalGuide} x1={x} x2={x} y2={scene.height} />
               ),
             )}
-            {[menu?.height, reading?.y].map((y, index) =>
+            {[mobile ? topGuide?.y : topGuide?.height, leftGuide?.y].map((y, index) =>
               y === undefined ? null : (
                 <line key={index} className={styles.horizontalGuide} x2={scene.width} y1={y} y2={y} />
               ),
@@ -159,12 +165,12 @@ export default function DesktopBlueprint({ desktopRef, onComplete }: {
                         <rect x={width - 2} y={height - 2} width="4" height="4" />
                       </g>
                     </g>
-                    <g className={styles.measurement} transform={`translate(${labelX} ${labelY})`}>
+                    {(!mobile || (width >= 84 && height >= 36)) && <g className={styles.measurement} transform={`translate(${labelX} ${labelY})`}>
                       <rect x="-34" y="-8" width="68" height="16" rx="3" />
                       <text textAnchor="middle" dominantBaseline="central">
                         {Math.round(width)} × {Math.round(height)}
                       </text>
-                    </g>
+                    </g>}
                   </g>
                 </g>
               </g>

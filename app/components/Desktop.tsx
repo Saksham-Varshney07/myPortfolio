@@ -14,7 +14,6 @@ import CalendarWidget from "./widgets/CalendarWidget"
 // import VisitorWidget from "./widgets/VisitorWidget"
 import ThemeWidget from "./widgets/ThemeWidget"
 import { ContextMenu, MenuItem } from "./ContextMenu"
-import BootLoadingScreen from "./BootLoadingScreen"
 import DesktopBlueprint from "./DesktopBlueprint"
 import styles from "./DesktopModeTransition.module.css"
 import { SolaceFieldShader } from "./solace-field-shader"
@@ -32,7 +31,7 @@ export default function Desktop() {
   const [viewMode, setViewMode] = useState<ViewMode>("plain")
   const [plainEntry, setPlainEntry] = useState<"none" | "tour" | "startup">("none")
   const [modeWipe, setModeWipe] = useState<{ target: ViewMode; phase: "cover" | "reveal" } | null>(null)
-  const [startup, setStartup] = useState<"pending" | "blueprint" | "legacy" | "complete">("pending")
+  const [showDesktopIntro, setShowDesktopIntro] = useState(false)
   const [isMobile, setIsMobile] = useState<boolean | null>(null)
   const [openWindows, setOpenWindows] = useState<WindowId[]>([])
   const [minimizedWindows, setMinimizedWindows] = useState<WindowId[]>([])
@@ -56,27 +55,23 @@ export default function Desktop() {
       } catch {}
 
       const initialMode = savedMode === "desktop" ? "desktop" : "plain"
-      const canAnimate = !mq.matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      const canAnimate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
       setViewMode(initialMode)
       setIsMobile(mq.matches)
 
-      if (mq.matches && initialMode === "desktop") {
-        setStartup("legacy")
-      } else {
-        setOpenWindows(["about"])
-        setWindowOrder(["about"])
-        const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[]
-        const isSectionLink = !!window.location.hash && navigation?.type !== "reload"
-        const playIntro = canAnimate && (initialMode === "desktop" || !isSectionLink)
-        if (playIntro) playedIntros.current.add(initialMode)
-        if (initialMode === "plain") setPlainEntry(playIntro ? "tour" : "startup")
-        setStartup(initialMode === "desktop" && playIntro ? "blueprint" : "complete")
-      }
+      setOpenWindows(["about"])
+      setWindowOrder(["about"])
+      const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[]
+      const isSectionLink = !!window.location.hash && navigation?.type !== "reload"
+      const playIntro = canAnimate && (initialMode === "desktop" || !isSectionLink)
+      if (playIntro) playedIntros.current.add(initialMode)
+      if (initialMode === "plain") setPlainEntry(playIntro ? "tour" : "startup")
+      setShowDesktopIntro(initialMode === "desktop" && playIntro)
     }
 
     const handler = (e: MediaQueryListEvent) => {
       setIsMobile(e.matches)
-      if (e.matches) setStartup((current) => current === "blueprint" ? "complete" : current)
+      setShowDesktopIntro(false)
     }
     mq.addEventListener("change", handler)
     return () => mq.removeEventListener("change", handler)
@@ -150,14 +145,7 @@ export default function Desktop() {
     { label: "Contact", onClick: () => toggleWindow("contact") },
   ]
 
-  const finishBlueprint = useCallback(() => setStartup("complete"), [])
-  const finishLegacyStartup = useCallback(() => {
-    setStartup("complete")
-    setTimeout(() => {
-      setOpenWindows(["about"])
-      setWindowOrder(["about"])
-    }, 120)
-  }, [])
+  const finishBlueprint = useCallback(() => setShowDesktopIntro(false), [])
 
   const switchMode = useCallback((targetMode: ViewMode, playIntro = false) => {
     if (viewMode === "plain" && window.location.hash) {
@@ -175,9 +163,9 @@ export default function Desktop() {
     if (targetMode === viewMode || modeWipe) return
     const canAnimate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (canAnimate) {
-      if (!isMobile && !playedIntros.current.has(targetMode)) {
+      if (!playedIntros.current.has(targetMode)) {
         playedIntros.current.add(targetMode)
-        if (targetMode === "desktop") setStartup("blueprint")
+        if (targetMode === "desktop") setShowDesktopIntro(true)
         switchMode(targetMode, true)
       } else {
         setModeWipe({ target: targetMode, phase: "cover" })
@@ -186,17 +174,13 @@ export default function Desktop() {
     } else {
       switchMode(targetMode)
     }
-  }, [isMobile, modeWipe, switchMode, viewMode])
+  }, [modeWipe, switchMode, viewMode])
 
   const focusedTitle = focusedWindow ? windows.find((w) => w.id === focusedWindow)?.title ?? null : null
 
-  const showBlueprint = startup === "blueprint" && viewMode === "desktop" && !isMobile
+  const showBlueprint = showDesktopIntro && viewMode === "desktop"
   return (
     <>
-      <AnimatePresence>
-        {startup === "legacy" && <BootLoadingScreen onComplete={finishLegacyStartup} />}
-      </AnimatePresence>
-
       {viewMode === "plain" ? (
         <PlainPortfolio
           key={plainEntry}
@@ -205,7 +189,7 @@ export default function Desktop() {
           switchingMode={!!modeWipe}
         />
       ) : isMobile ? (
-        <MobileLayout onSwitchMode={handleSwitchMode} switchingMode={!!modeWipe} />
+        <MobileLayout desktopRef={desktopRef} onSwitchMode={handleSwitchMode} switchingMode={showBlueprint || !!modeWipe} />
       ) : (
         <div
           ref={desktopRef}
@@ -244,7 +228,7 @@ export default function Desktop() {
                 key={win.id}
                 windowId={win.id}
                 title={win.title}
-                isOpen={startup !== "legacy" && openWindows.includes(win.id)}
+                isOpen={openWindows.includes(win.id)}
                 isFocused={focusedWindow === win.id}
                 deferEntrance={showBlueprint || !!modeWipe}
                 isMinimized={minimizedWindows.includes(win.id)}
@@ -390,7 +374,7 @@ export default function Desktop() {
       )}
 
       {isMobile === null && <div className={styles.initialCanvas} aria-hidden="true" />}
-      {showBlueprint && <DesktopBlueprint desktopRef={desktopRef} onComplete={finishBlueprint} />}
+      {showBlueprint && <DesktopBlueprint desktopRef={desktopRef} onComplete={finishBlueprint} mobile={!!isMobile} />}
       {modeWipe && (
         <div
           className={styles.wipe}

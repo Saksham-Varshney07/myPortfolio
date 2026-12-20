@@ -111,8 +111,13 @@
   font: 500 12px var(--font-geist-mono), monospace;
 }
 
-.skip:not(:focus-visible) {
+.overlay:not([data-mobile-blueprint]) .skip:not(:focus-visible) {
   clip-path: inset(50%);
+}
+
+.overlay[data-mobile-blueprint] .skip {
+  min-height: 44px;
+  bottom: max(16px, env(safe-area-inset-bottom));
 }
 
 @keyframes trace {
