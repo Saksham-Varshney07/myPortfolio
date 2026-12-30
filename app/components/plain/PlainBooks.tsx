@@ -21,7 +21,7 @@ export default function PlainBooks() {
             </div>
             <h3 className={styles.title}>{book.title}</h3>
           </a>
-          <p className={styles.byline}>{book.author} · {book.genre}</p>
+          <p className={styles.byline}>{book.author} · {book.story ?? book.genre}</p>
           {book.status === "reading" && <span className={styles.status}>Currently reading</span>}
         </li>
       ))}

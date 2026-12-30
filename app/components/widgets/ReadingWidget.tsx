@@ -8,6 +8,7 @@ interface Book {
   title: string
   author: string
   genre: string
+  story?: string
   cover: string
   href: string
   status?: "reading" | "completed"
@@ -15,12 +16,20 @@ interface Book {
 
 export const books: Book[] = [
   {
+    title: "Marvel Comics (1939) #1",
+    author: "Carl Burgos",
+    genre: "Comic",
+    story: "The Human Torch",
+    cover: "/books/marvel-comics-1939-1.jpg",
+    href: "https://marvelreading.com/listing/marvel-comics-1939-1-a-story",
+    status: "reading",
+  },
+  {
     title: "Dark Matter",
     author: "Blake Crouch",
     genre: "Sci-Fi",
     cover: "/books/dark-matter.jpg",
     href: "https://www.penguinrandomhouse.com/books/253400/dark-matter-by-blake-crouch/9781101904244/",
-    status: "reading",
   },
   {
     title: "Ikigai",
@@ -157,7 +166,7 @@ export default function ReadingWidget() {
                     fontSize: `${READING_CONFIG.authorSize}px`
                   }}
                 >
-                  {book.author} <span style={{ opacity: 0.5 }}>·</span> {book.genre}
+                  {book.author} <span style={{ opacity: 0.5 }}>·</span> {book.story ?? book.genre}
                 </p>
               </div>
             ))}
